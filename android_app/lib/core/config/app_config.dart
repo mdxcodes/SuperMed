@@ -24,16 +24,16 @@ class AppConfig {
   /// `10.0.2.2` (emulator) or the value saved in SharedPreferences.
   ///
   /// Port 8080 matches the Node.js Express backend default (`backend/.env.example`).
-  static String _apiBaseUrl = 'http://127.0.0.1:8080';
-  static String _wsBaseUrl = 'ws://127.0.0.1:8080/ws';
+  static String _apiBaseUrl = 'https://supermed-z4qn.onrender.com/api/v1';
+  static String _wsBaseUrl = 'wss://supermed-z4qn.onrender.com/realtime';
 
   /// Host override supplied via `--dart-define=API_HOST=<ip>` or saved in
   /// SharedPreferences by the Connection Test dialog. When empty, the default
   /// `127.0.0.1` is used for physical device testing.
-  static String _apiHost = '127.0.0.1';
+  static String _apiHost = 'supermed-z4qn.onrender.com';
 
   /// Same as [_apiHost] but specifically for the WebSocket base URL derivation.
-  static String _wsHost = '127.0.0.1';
+  static String _wsHost = 'supermed-z4qn.onrender.com';
 
   /// Map style URL consumed by the MapLibre renderer.
   ///
@@ -69,7 +69,7 @@ class AppConfig {
       _mapStyleUrl = mapStyleUrl.trim();
     }
     if (demoMode != null) _demoMode = demoMode;
-    if (savedApiHost != null && savedApiHost.isNotEmpty) {
+    if (savedApiHost != null && savedApiHost.isNotEmpty && savedApiHost != '127.0.0.1' && savedApiHost != '10.0.2.2' && savedApiHost != 'localhost') {
       _apiHost = savedApiHost;
       _wsHost = savedWsHost ?? savedApiHost;
       // Update the base URLs to use the saved host (normalized with /api/v1)
@@ -90,7 +90,7 @@ class AppConfig {
 
   /// Explicitly configured WebSocket URL. Prefer [derivedRealtimeUrl], which
   /// upgrades the scheme to `wss://` for `https://` API bases.
-  static String get wsUrl => _wsBaseUrl;
+  static String get wsUrl => _wsBaseUrl.contains('127.0.0.1') ? derivedRealtimeUrl : _wsBaseUrl;
 
   /// Derived realtime URL: upgrades scheme to `wss/` for `https` API bases.
   ///

@@ -19,12 +19,12 @@ Future<void> main() async {
   // Read dart-define values (override saved preferences)
   const String apiBaseUrl = String.fromEnvironment(
     'API_BASE_URL',
-    defaultValue: 'http://127.0.0.1:8080',
+    defaultValue: 'https://supermed-z4qn.onrender.com/api/v1',
   );
 
   const String wsBaseUrl = String.fromEnvironment(
     'WS_BASE_URL',
-    defaultValue: 'ws://127.0.0.1:8080/ws',
+    defaultValue: 'wss://supermed-z4qn.onrender.com/realtime',
   );
 
   const String mapStyleUrl = String.fromEnvironment(
@@ -39,9 +39,9 @@ Future<void> main() async {
   String effectiveWsHost;
 
   // Check if API_BASE_URL was explicitly provided via dart-define
-  final isDefaultApi = const bool.fromEnvironment('API_BASE_URL') == 'http://127.0.0.1:8080';
+  final isDefaultApi = const bool.fromEnvironment('API_BASE_URL') == 'https://supermed-z4qn.onrender.com/api/v1';
 
-  if (apiBaseUrl == 'http://10.0.2.2:8080') {
+  if (apiBaseUrl == 'https://supermed-z4qn.onrender.com/api/v1') {
     // Using emulator default - check saved preferences
     effectiveApiHost = savedApiHost ?? '127.0.0.1';
     effectiveWsHost = savedWsHost ?? effectiveApiHost;
@@ -66,8 +66,8 @@ Future<void> main() async {
   } catch (_) {
     // If initialization fails, use absolute fallback so runApp() still renders
     AppConfig.initialize(
-      apiBaseUrl: 'http://127.0.0.1:8080/api/v1',
-      wsBaseUrl: 'ws://127.0.0.1:8080/ws',
+      apiBaseUrl: 'https://supermed-z4qn.onrender.com/api/v1',
+      wsBaseUrl: 'wss://supermed-z4qn.onrender.com/realtime',
       mapStyleUrl: MapConfig.defaultStyleUrl,
       demoMode: false,
       savedApiHost: null,
