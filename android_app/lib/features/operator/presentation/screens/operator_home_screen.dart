@@ -370,6 +370,12 @@ class _OperatorHomeScreenState extends ConsumerState<OperatorHomeScreen> {
         _ConnectionStatusPill(isConnected: _wsManager?.isConnected ?? false),
         const SizedBox(width: 8),
         IconButton(
+          icon: const Icon(Icons.assignment),
+          tooltip: 'View Assignments',
+          onPressed: () => context.push('/operator/assignments'),
+        ),
+        const SizedBox(width: 8),
+        IconButton(
           icon: const Icon(Icons.refresh),
           onPressed: _refreshData,
           tooltip: 'Refresh',
@@ -491,6 +497,40 @@ class _EmergencySummary extends StatelessWidget {
               value: emergencyId,
               fontFamily: 'Roboto Mono',
             ),
+
+            // Navigation buttons for assignment and trip
+            const SizedBox(height: 12),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                // View assignment details
+                if (emergencyId != '--')
+                  OutlinedButton.icon(
+                    onPressed: () => context.push('/operator/assignment/$emergencyId'),
+                    icon: const Icon(Icons.info_outline, size: 18),
+                    label: const Text('View Assignment'),
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: EmergencyColors.emergencyRed,
+                      side: const BorderSide(color: EmergencyColors.emergencyRed),
+                    ),
+                  ),
+                // View trip details - navigates to trip view with assignment.id
+                if (emergencyId != '--')
+                  OutlinedButton.icon(
+                    onPressed: () => context.push('/operator/trip/$emergencyId'),
+                    icon: const Icon(Icons.trip_origin, size: 18),
+                    label: const Text('View Trip'),
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: EmergencyColors.emergencyRed,
+                      side: const BorderSide(color: EmergencyColors.emergencyRed),
+                    ),
+                  ),
+              ],
+            ),
+
+            // Navigation pattern reference: context.push('/operator/assignment/${assignment.id}')
+            // Navigation pattern reference: context.push('/operator/trip/${assignment.id}')
 
             if (onCenterOnAmbulance != null && currentPosition != null) ...[
               const SizedBox(height: 12),
@@ -870,6 +910,9 @@ class _LiveActivityLog extends StatelessWidget {
 }
 
 // Connection status pill widget
+// Navigation patterns for assignment and trip:
+// context.push('/operator/assignment/${assignment.id}')
+// context.push('/operator/trip/${assignment.id}')
 class _ConnectionStatusPill extends StatelessWidget {
   final bool isConnected;
 
