@@ -1,0 +1,80 @@
+{
+  "backend/package.json": {
+    "mtime": 1796059024.522912,
+    "seen": 1796060076.1498725,
+    "ast_hash": "12a5045ec95cede66824d0895b07c636",
+    "semantic_hash": "12a5045ec95cede66824d0895b07c636"
+  },
+  "backend/src/auth/crypto.ts": {
+    "mtime": 1796059027.9043086,
+    "seen": 1796060076.1498797,
+    "ast_hash": "fac2e8482c88cd51d0fd243962662a93",
+    "semantic_hash": "fac2e8482c88cd51d0fd243962662a93"
+  },
+  "backend/src/auth/middleware.ts": {
+    "mtime": 1796059035.217348,
+    "seen": 1796060076.1498835,
+    "ast_hash": "578d29c1a1540c3362937746cf7bd896",
+    "semantic_hash": "578d29c1a1540c3362937746cf7bd896"
+  },
+  "backend/src/auth/routes.ts": {
+    "mtime": 1796059037.048226,
+    "seen": 1796060076.1498861,
+    "ast_hash": "750350ff990c9ffc04d91cf3f436b522",
+    "semantic_hash": "750350ff990c9ffc04d91cf3f436b522"
+  },
+  "backend/src/db/pool.ts": {
+    "mtime": 1796059056.6555386,
+    "seen": 1796060076.1498885,
+    "ast_hash": "058c2fac6c14439268805bce2e660ab6",
+    "semantic_hash": "058c2fac6c14439268805bce2e660ab6"
+  },
+  "backend/src/emergencies/priority.ts": {
+    "mtime": 1796059042.4853568,
+    "seen": 1796060076.1498907,
+    "ast_hash": "039f7245669a1fcd00b7e10e603ddcfe",
+    "semantic_hash": "039f7245669a1fcd00b7e10e603ddcfe"
+  },
+  "backend/src/index.ts": {
+    "mtime": 1796059026.390542,
+    "seen": 1796060076.149893,
+    "ast_hash": "6dc56a741156cc274d5afd92407a34e2",
+    "semantic_hash": "6dc56a741156cc274d5afd92407a34e2"
+  },
+  "backend/src/matching/service.ts": {
+    "mtime": 1796059044.6473029,
+    "seen": 1796060076.1498969,
+    "ast_hash": "c791738e5c335cbf30829a1d9623dcf7",
+    "semantic_hash": "c791738e5c335cbf30829a1d9623dcf7"
+  },
+  "backend/src/routes/auth.routes.ts": {
+    "mtime": 1796059039.6085677,
+    "seen": 1796060076.1499,
+    "ast_hash": "750350ff990c9ffc04d91cf3f436b522",
+    "semantic_hash": "750350ff990c9ffc04d91cf3f436b522"
+  },
+  "backend/src/routes/emergencies.routes.ts": {
+    "mtime": 1796059039.6095273,
+    "seen": 1796060076.1499019,
+    "ast_hash": "a6e5a758bafd82a8b9a99c91b2b6ed08",
+    "semantic_hash": "a6e5a758bafd82a8b9a99c91b2b6ed08"
+  },
+  "backend/src/shared/http.ts": {
+    "mtime": 1796059054.29636,
+    "seen": 1796060076.1499035,
+    "ast_hash": "c56b35398d2fd5fabcb7912a57812035",
+    "semantic_hash": "c56b35398d2fd5fabcb7912a57812035"
+  },
+  "backend/tsconfig.json": {
+    "mtime": 1796059058.7280486,
+    "seen": 1796060076.1499062,
+    "ast_hash": "20141ae485901b805e846cbef3f267cd",
+    "semantic_hash": "20141ae485901b805e846cbef3f267cd"
+  },
+  "infrastructure/docker/docker-compose.yml": {
+    "mtime": 1796059063.3027616,
+    "seen": 1796060076.1499085,
+    "ast_hash": "d6640141d583ad9b2af6cf4e8d32822b",
+    "semantic_hash": "d6640141d583ad9b2af6cf4e8d32822b"
+  }
+}

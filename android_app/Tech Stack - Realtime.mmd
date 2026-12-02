@@ -1,0 +1,111 @@
+---
+id: 5595a68c-3733-4197-8a87-907b63513370
+---
+flowchart LR
+    %% ══════════════════════════════════════════════════════════════════════
+    %%  REALTIME ENGINE — WebSocket event pipeline · at-least-once delivery
+    %% ══════════════════════════════════════════════════════════════════════
+
+    subgraph WRITE["1 · ATOMIC WRITE"]
+        direction TB
+        SVC["fa:fa-ambulance domain mutation<br/>segment cleared · task prepared"]
+        REC["fa:fa-inbox recordEvent(tx, …)<br/>event + change commit together<br/>ROLLBACK CANNOT EMIT SUCCESS"]
+        PUB["fa:fa-upload publishOutbox()<br/>runs only after commit resolves"]
+    end
+
+    subgraph DURABLE["DURABLE — SQLite via Prisma"]
+        direction TB
+        OB[("fa:fa-database EventOutbox<br/>seq cursor · 7-day retention · min 500 rows")]
+        SESS[("fa:fa-users RealtimeSessions · RealtimeSubscriptions<br/>survive restart — metadata only")]
+    end
+
+    subgraph FANOUT["2 · FAN-OUT — in-process"]
+        direction TB
+        BUS["fa:fa-shuffle eventBus"]
+        SUBS["fa:fa-filter subscriptions<br/>scope recomputed every SUBSCRIBE<br/>from verified JWT + database"]
+        SCOPE["fa:fa-scissors scopes<br/>PATIENT · OPERATOR<br/>TRAFFIC_POLICE · ADMIN"]
+    end
+
+    subgraph DELIVER["3 · DELIVER — ws 8 server"]
+        direction TB
+        WSS["fa:fa-bolt realtimeServer /realtime<br/>AUTH as first message<br/>token never in the URL"]
+        Q["fa:fa-tasks OutboundQueue per socket<br/>500 msg · 4 MiB · close 4029<br/>coalesces only PONG + LOCATION_ACCEPTED"]
+        HB["fa:fa-heartbeat protocol ping 25s<br/>90s silence → deterministic close"]
+        METR["fa:fa-chart-bar metrics<br/>counters only — no payloads<br/>tokens or coordinates"]
+    end
+
+    subgraph CLIENTL["4 · CLIENT — Flutter"]
+        direction TB
+        CLI["fa:fa-random web_socket_channel<br/>one shared socket for the whole app"]
+        DED["fa:fa-filter event_deduplicator<br/>dedupe by eventId — duplicates tolerated"]
+        CUR["fa:fa-hdd-o cursor_store<br/>shared_preferences · survives restart"]
+        APP["fa:fa-magic realtime_event_applier<br/>→ Riverpod state invalidation"]
+        LIFE["fa:fa-clock-o lifecycle observer<br/>background → suspend · resume → re-auth"]
+    end
+
+    subgraph RECOVER["5 · RECOVERY — resynchronize, never assume"]
+        direction TB
+        RC1["fa:fa-refresh reconnect<br/>backoff 500ms → 30s + jitter"]
+        RC2["fa:fa-repeat resubscribe on the same socket<br/>rescope when assignment changes"]
+        RC3["fa:fa-history replay seq > cursor<br/>chunked within byte budget"]
+        RC4["fa:fa-cloud REST authoritative resync<br/>screen data flagged stale while down"]
+        REST[("fa:fa-server REST API<br/>always the source of truth")]
+        RECON["fa:fa-warning startup reconcile<br/>orphaned CONNECTED → STALE"]
+    end
+
+    %% ─────────────── pipeline ───────────────
+    SVC --> REC
+    REC -->|"row written in-transaction"| OB
+    PUB -->|"read unpublished after commit"| OB
+    OB -->|"publish"| BUS
+    WSS -->|"AUTH + SUBSCRIBE"| SUBS
+    SESS -->|"persisted scope records"| SUBS
+    SUBS -.->|"derived, never client-supplied"| SCOPE
+    SUBS --> BUS
+    BUS -->|"scoped fan-out"| Q
+    Q -->|"frames"| CLI
+    Q --> METR
+    CLI --> DED
+    DED --> CUR
+    CUR --> APP
+    APP --> LIFE
+    LIFE -->|"socket suspended / resumed"| RC1
+    RC1 --> RC2
+    RC2 --> RC3
+    RC3 --> RC4
+    RC3 -->|"backfill from cursor"| OB
+    RC4 --> REST
+    RECON -->|"mark orphans once at boot"| SESS
+    CLI -->|"AUTH frame · SUBSCRIBE · PONG"| WSS
+
+    %% ─────────────── node styles ───────────────
+    classDef write fill:#2E7D32,stroke:#1B5E20,stroke-width:2px,color:#E8F5E9
+    classDef durable fill:#37474F,stroke:#102027,stroke-width:2px,color:#ECEFF1
+    classDef fan fill:#E65100,stroke:#BF360C,stroke-width:2px,color:#FFF3E0
+    classDef deliv fill:#EF6C00,stroke:#E65100,stroke-width:2px,color:#FFF3E0
+    classDef client fill:#1565C0,stroke:#0D47A1,stroke-width:2px,color:#E3F2FD
+    classDef recover fill:#00695C,stroke:#004D40,stroke-width:2px,color:#E0F2F1
+    classDef rest fill:#0277BD,stroke:#01579B,stroke-width:2px,color:#E1F5FE
+    classDef scope fill:#F9A825,stroke:#F57F17,stroke-width:1px,color:#3E2723
+
+    class SVC,REC,PUB write
+    class OB,SESS durable
+    class BUS,SUBS fan
+    class WSS,Q,HB,METR deliv
+    class CLI,DED,CUR,APP,LIFE client
+    class RC1,RC2,RC3,RC4,RECON recover
+    class REST rest
+    class SCOPE scope
+
+    %% ─────────────── container styles ───────────────
+    style WRITE fill:#E8F5E9,stroke:#43A047,stroke-width:2px
+    style DURABLE fill:#ECEFF1,stroke:#37474F,stroke-width:2px
+    style FANOUT fill:#FFF3E0,stroke:#EF6C00,stroke-width:2px
+    style DELIVER fill:#FFF8E1,stroke:#F9A825,stroke-width:2px
+    style CLIENTL fill:#E3F0FF,stroke:#1E88E5,stroke-width:2px
+    style RECOVER fill:#E0F2F1,stroke:#00897B,stroke-width:2px
+
+    linkStyle 0,1,2,3 stroke:#2E7D32,stroke-width:2px
+    linkStyle 4,5,6,7,8,9,10 stroke:#EF6C00,stroke-width:2px
+    linkStyle 11,12,13,14 stroke:#1565C0,stroke-width:2px
+    linkStyle 15,16,17,18,19,20,21,22 stroke:#00897B,stroke-width:2px

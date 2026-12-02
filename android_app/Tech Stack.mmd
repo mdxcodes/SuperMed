@@ -1,0 +1,179 @@
+---
+id: 2c232146-6dc2-49d5-92c6-0f8f97d0e79f
+---
+flowchart TB
+    %% ══════════════════════════════════════════════════════════════════════
+    %%  AMBULANCE EMERGENCY RESPONDER · MASTER TECH STACK
+    %%  Flutter · Dart 3.13 · Node 22 · Express 4 · TypeScript 5.6 · Prisma 5 · SQLite
+    %% ══════════════════════════════════════════════════════════════════════
+
+    subgraph CLIENT["CLIENT LAYER — Flutter · Dart 3.13 · one APK, three roles"]
+        direction TB
+
+        subgraph ROLES["Role surfaces"]
+            direction LR
+            PAT["fa:fa-user Patient<br/>raise · track emergency"]
+            OPR["fa:fa-ambulance Operator<br/>dispatch · run corridor"]
+            TP["fa:fa-road Traffic Police<br/>clear junctions"]
+        end
+
+        subgraph UIS["UI + state — features/presentation"]
+            direction LR
+            RIV["fa:fa-cubes Riverpod<br/>notifiers · providers"]
+            GRT["fa:fa-compass GoRouter<br/>role-aware routing"]
+        end
+
+        subgraph DATAC["Data — data/ + domain/ clean architecture"]
+            direction LR
+            DIO["fa:fa-cloud Dio<br/>REST · JWT interceptor"]
+            WSC["fa:fa-random web_socket_channel<br/>realtime client"]
+            FRZ["fa:fa-code Freezed · json_serializable<br/>typed models + .g.dart"]
+            SSTOR["fa:fa-lock flutter_secure_storage<br/>JWT vault"]
+            PREFS["fa:fa-hdd-o shared_preferences<br/>cursor · session flags"]
+        end
+
+        subgraph PLAT["Device services — foreground permissions only"]
+            direction LR
+            GEO["fa:fa-map-marker-alt geolocator<br/>duty location fixes"]
+            MAPS["fa:fa-map-o google_maps_flutter<br/>junction map"]
+            FCM["fa:fa-bell firebase_messaging<br/>push receiver"]
+            LNC["fa:fa-bell-o flutter_local_notifications<br/>local alerts"]
+        end
+    end
+
+    subgraph TRANSPORT["TRANSPORT — REST + WebSocket on one port"]
+        direction LR
+        REST["fa:fa-exchange REST API<br/>JSON · Bearer JWT"]
+        WS["fa:fa-random WebSocket /realtime<br/>first-message auth · cursor replay"]
+        PUSH["fa:fa-cloud Google FCM<br/>push delivery"]
+    end
+
+    subgraph BACKEND["BACKEND — Node.js 22 · Express 4 · TypeScript 5.6 (strict)"]
+        direction TB
+
+        subgraph API["REST surface — routes/ + middleware/"]
+            direction LR
+            RTS["fa:fa-sitemap routes<br/>auth · emergency · operator · traffic · admin"]
+            MW["fa:fa-shield-alt middleware<br/>JWT auth · requireRole · zod validate"]
+            ERRH["fa:fa-exclamation-triangle errorHandler<br/>uniform 401 / 403 responses"]
+        end
+
+        subgraph DOMAIN["Domain services — services/ + utils/"]
+            direction LR
+            ASGN["fa:fa-sort-amount-desc officerAssignment<br/>eligibility · haversine · workload"]
+            CORR["fa:fa-ambulance corridor engine<br/>segment clearance lifecycle"]
+            AUTH["fa:fa-key auth<br/>bcryptjs · jsonwebtoken"]
+            REEV["fa:fa-refresh assignmentReevaluation<br/>keeps tasks flowing"]
+        end
+
+        subgraph RTSVC["Realtime engine — realtime/ · ws 8"]
+            direction LR
+            WSS["fa:fa-bolt realtimeServer<br/>/realtime sockets"]
+            OBX["fa:fa-inbox EventOutbox<br/>durable · committed in-transaction"]
+            BUS["fa:fa-shuffle eventBus<br/>in-process fan-out"]
+            SESS["fa:fa-users sessions + subscriptions<br/>scope derived from JWT"]
+            OQ["fa:fa-tasks OutboundQueue<br/>bound 500 msg / 4 MiB"]
+            METR["fa:fa-chart-bar metrics<br/>process-local counters"]
+        end
+    end
+
+    subgraph DATA["DATA — Prisma 5 ORM · SQLite (single instance)"]
+        direction TB
+        TBL["fa:fa-table 18 models<br/>Users · Officers · Ambulances · Junctions · Emergencies<br/>Corridors · Segments · ClearanceTasks · AssignmentDecisions<br/>EventOutbox · RealtimeSessions · RealtimeSubscriptions"]
+        ORM["fa:fa-link Prisma Client<br/>type-safe queries · migrations"]
+        DBS[("fa:fa-database SQLite<br/>dev.db")]
+    end
+
+    subgraph TOOLING["QUALITY + TOOLING"]
+        direction LR
+        VIT["fa:fa-check vitest<br/>155 backend tests"]
+        FLT["fa:fa-mobile flutter_test<br/>76 widget tests"]
+        ANL["fa:fa-code tsc --noEmit · flutter_lints<br/>0 analyze errors"]
+        DVL["fa:fa-rocket tsx watch · prisma seed · build_runner<br/>guarded codegen script"]
+    end
+
+    NOTE["fa:fa-info-circle Prototype — simulated signal control · no real traffic infrastructure · fictional users and data"]
+
+    %% ─────────────── flows ───────────────
+    PAT --> RIV
+    OPR --> RIV
+    TP --> RIV
+    RIV --> GRT
+    RIV --> DIO
+    RIV --> WSC
+    DIO -->|"HTTP · JSON · JWT"| REST
+    WSC -->|"frames · replay ack"| WS
+    FCM --> PUSH
+    PUSH -.->|deliver| LNC
+    REST --> RTS
+    RTS --> MW
+    MW --> ERRH
+    MW --> AUTH
+    MW --> ASGN
+    MW --> CORR
+    ASGN --> REEV
+    WS --> WSS
+    WSS --> SESS
+    WSS --> OQ
+    WSS --> METR
+    OBX --> BUS
+    BUS --> OQ
+    SESS --> BUS
+    OBX --> ORM
+    TBL --> ORM
+    ORM -->|SQL| DBS
+    VIT -.-> RTSVC
+    FLT -.-> ROLES
+    ANL -.-> API
+    DVL -.-> DATA
+
+    %% ─────────────── node styles ───────────────
+    classDef role fill:#0D47A1,stroke:#072C6B,stroke-width:2px,color:#E3F2FD
+    classDef ui fill:#5E35B1,stroke:#4527A0,stroke-width:2px,color:#EDE7F6
+    classDef data fill:#00897B,stroke:#00695C,stroke-width:2px,color:#E0F2F1
+    classDef plat fill:#EF6C00,stroke:#E65100,stroke-width:2px,color:#FFF3E0
+    classDef transport fill:#0277BD,stroke:#01579B,stroke-width:2px,color:#E1F5FE
+    classDef push fill:#F9A825,stroke:#F57F17,stroke-width:2px,color:#3E2723
+    classDef api fill:#2E7D32,stroke:#1B5E20,stroke-width:2px,color:#E8F5E9
+    classDef domain fill:#558B2F,stroke:#33691E,stroke-width:2px,color:#F1F8E9
+    classDef realtime fill:#E65100,stroke:#BF360C,stroke-width:2px,color:#FFF3E0
+    classDef store fill:#37474F,stroke:#102027,stroke-width:2px,color:#ECEFF1
+    classDef sqlite fill:#003B57,stroke:#00222F,stroke-width:2px,color:#B3E5FC
+    classDef tooling fill:#455A64,stroke:#263238,stroke-width:2px,color:#ECEFF1
+    classDef note fill:#FAFAFA,stroke:#9E9E9E,stroke-width:1px,color:#616161
+
+    class PAT,OPR,TP role
+    class RIV,GRT ui
+    class DIO,WSC,FRZ,SSTOR,PREFS data
+    class GEO,MAPS,FCM,LNC plat
+    class REST,WS transport
+    class PUSH push
+    class RTS,MW,ERRH api
+    class ASGN,CORR,AUTH,REEV domain
+    class WSS,OBX,BUS,SESS,OQ,METR realtime
+    class ORM,TBL store
+    class DBS sqlite
+    class VIT,FLT,ANL,DVL tooling
+    class NOTE note
+
+    %% ─────────────── container styles ───────────────
+    style CLIENT fill:#F7FAFF,stroke:#1565C0,stroke-width:2px
+    style ROLES fill:#E3F0FF,stroke:#1E88E5,stroke-width:1px
+    style UIS fill:#EDE7F6,stroke:#5E35B1,stroke-width:1px
+    style DATAC fill:#E0F2F1,stroke:#00897B,stroke-width:1px
+    style PLAT fill:#FFF3E0,stroke:#FB8C00,stroke-width:1px
+    style TRANSPORT fill:#E1F5FE,stroke:#0277BD,stroke-width:2px
+    style BACKEND fill:#F8FBF5,stroke:#2E7D32,stroke-width:2px
+    style API fill:#E8F5E9,stroke:#43A047,stroke-width:1px
+    style DOMAIN fill:#F1F8E9,stroke:#7CB342,stroke-width:1px
+    style RTSVC fill:#FFF8E1,stroke:#F9A825,stroke-width:1px
+    style DATA fill:#ECEFF1,stroke:#37474F,stroke-width:2px
+    style TOOLING fill:#FAFAFA,stroke:#616161,stroke-width:1px
+
+    %% ─────────────── link styles ───────────────
+    linkStyle 6 stroke:#0277BD,stroke-width:3px
+    linkStyle 7 stroke:#E65100,stroke-width:3px
+    linkStyle 8,9 stroke:#F9A825,stroke-width:2px
+    linkStyle 12,13,14,15 stroke:#2E7D32,stroke-width:2px
+    linkStyle 23,24,25,26 stroke:#37474F,stroke-width:2px
+    linkStyle 27,28,29,30 stroke:#9E9E9E,stroke-width:1px

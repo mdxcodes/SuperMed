@@ -1,0 +1,85 @@
+appId: com.supermed.app
+---
+# ==========================================
+# 1. PATIENT ROLE — Login & Dashboard Check
+# ==========================================
+- launchApp:
+    clearState: false
+- assertVisible: "SuperMed"
+- tapOn: "Patient"
+- tapOn: "Sign In"
+- extendedWaitUntil:
+    notVisible: "Sign in to continue"
+    timeout: 10000
+- assertNotVisible: "An unexpected error occurred"
+- assertNotVisible: "Invalid"
+- takeScreenshot: "01_patient_dashboard"
+
+# ==========================================
+# 2. OPERATOR ROLE — Login & Simulate Drive
+# ==========================================
+- launchApp:
+    clearState: false
+- assertVisible: "SuperMed"
+- tapOn: "Operator"
+- tapOn: "Sign In"
+- extendedWaitUntil:
+    notVisible: "Sign in to continue"
+    timeout: 10000
+- assertNotVisible: "An unexpected error occurred"
+- assertNotVisible: "Invalid"
+- tapOn:
+    text: "Simulate Drive"
+    optional: true
+- takeScreenshot: "02_operator_dashboard"
+
+# ==========================================
+# 3. TRAFFIC POLICE ROLE — Login & Corridor
+# ==========================================
+- launchApp:
+    clearState: false
+- assertVisible: "SuperMed"
+- tapOn: "Traffic Police"
+- tapOn: "Sign In"
+- extendedWaitUntil:
+    notVisible: "Sign in to continue"
+    timeout: 10000
+- assertNotVisible: "An unexpected error occurred"
+- assertNotVisible: "Invalid"
+- tapOn:
+    text: "Prepare"
+    optional: true
+- tapOn:
+    text: "Clear"
+    optional: true
+- takeScreenshot: "03_traffic_police_dashboard"
+
+# ==========================================
+# 4. PROVIDER ROLE — Login & Fleet Check
+# ==========================================
+- launchApp:
+    clearState: false
+- assertVisible: "SuperMed"
+- tapOn: "Provider"
+- tapOn: "Sign In"
+- extendedWaitUntil:
+    notVisible: "Sign in to continue"
+    timeout: 10000
+- assertNotVisible: "An unexpected error occurred"
+- assertNotVisible: "Invalid"
+- takeScreenshot: "04_provider_dashboard"
+
+# ==========================================
+# 5. ADMIN ROLE — Login & Audit Check
+# ==========================================
+- launchApp:
+    clearState: false
+- assertVisible: "SuperMed"
+- tapOn: "Admin"
+- tapOn: "Sign In"
+- extendedWaitUntil:
+    notVisible: "Sign in to continue"
+    timeout: 10000
+- assertNotVisible: "An unexpected error occurred"
+- assertNotVisible: "Invalid"
+- takeScreenshot: "05_admin_dashboard"

@@ -1,0 +1,14 @@
+node_modules/
+**/node_modules/
+build/
+**/build/
+.dart_tool/
+**/.dart_tool/
+.gradle/
+**/.gradle/
+*.apk
+*.aab
+*.db
+*.db-*
+.env
+**/.env

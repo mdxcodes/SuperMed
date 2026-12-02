@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Intentionally transparent. The logo lives in the background layer so it
+     bleeds to the very edges of the mask; a foreground layer here would sit on
+     top and reintroduce a visible inset. -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:drawable="@android:color/transparent" />
+</selector>

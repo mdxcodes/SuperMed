@@ -1,0 +1,26 @@
+{
+  "permissionMode": "accept-hardware-defaults",
+  "acceptHardwareDefaults": [
+    "keyboard",
+    "screen_capture",
+    "pointer_move",
+    "click",
+    "type_text",
+    "process_tree",
+    "get_app_state",
+    "list_windows",
+    "focused_window",
+    "setup_accessibility",
+    "setup_window_targeting",
+    "activate_window",
+    "press_key",
+    "type_text",
+    "scroll",
+    "drag",
+    "perform_action",
+    "set_value"
+  ],
+  "env": {
+    "NODE_ENV": "development"
+  }
+}

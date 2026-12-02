@@ -1,0 +1,234 @@
+# SuperMed - Emergency Response & Traffic Clearance Platform
+
+A full-stack emergency coordination platform with **Flutter mobile app** and **Node.js backend**.
+
+## Overview
+
+This repository implements a complete emergency response platform connecting patients, ambulance operators, traffic police, ambulance providers, and admins through a five-role coordination system, including:
+
+- **Step 5**: Live Emergency Map integration after ambulance matching — when an ambulance is matched via WebSocketManager, the LiveEmergencyMapWidget renders showing the assigned ambulance approaching and corridor segments turning green in real time
+- **Provider Dashboard**: Real API connections (fleet listing, ambulance registration, status toggling) via Dio with JWT auth interceptor
+- **Admin Dashboard**: Emergency listing, audit logs, and read-only LiveEmergencyMap views on tap
+- **Operator Dashboard**: Live tracking with WebSocket real-time updates
+- **Patient Dashboard**: Emergency creation with LiveEmergencyMap after ambulance assignment
+
+## Architecture
+
+The system is built on a **full-stack architecture** with three main components:
+
+### Frontend (Flutter Mobile App)
+- Cross-platform Android/iOS application
+- User authentication and role-based UI
+- Real-time emergency creation and tracking
+- WebSocket integration for live updates
+- Ambulance matching interface with capability filtering
+- LiveEmergencyMapWidget with color-coded segment status (CLEARED→green, PREPARED→amber, BLOCKED→red, PENDING→blueGrey)
+- Transform.rotate for smooth ambulance marker movement
+- Riverpod MVVM pattern with StateNotifierProvider
+
+### Backend API (Node.js + Express + PostgreSQL)
+- **Authentication**: HMAC-signed JWT tokens with scrypt password hashing
+- **Authorization**: Role-based access control (PATIENT, OPERATOR, TRAFFIC_POLICE, PROVIDER, ADMIN)
+- **Priority Engine**: Determines emergency severity (P1/P2/P3) based on patient assessment
+- **Requirement Builder**: Maps emergency types to required clinical capabilities and equipment
+- **Ambulance Matching**: Optimized routing that considers capability matching, equipment availability, and ETA
+- **WebSocket**: Real-time event streaming for emergency lifecycle
+- **Knowledge Graph**: Built with graphify for architecture analysis
+
+### Knowledge Graph (Graphify)
+
+The codebase has been analyzed with graphify to produce a persistent knowledge graph:
+
+- **116 nodes** · **171 edges** · **9 communities**
+- Communities include: Auth Middleware, TypeScript Project, Database Health, API Server, Token Management, Emergency Priority, Build Scripts, Ambulance Routing
+- God nodes: `compilerOptions`, `express`, `postgres`, `httpError()`, `requireAuth()`, `pool`
+- Used for: architectural navigation, dependency mapping, and onboarding new developers
+
+## Quick Start
+
+### Prerequisites
+- [Flutter SDK](https://flutter.dev/docs/get-started/install) (for mobile app)
+- [Node.js](https://nodejs.org/) (for backend)
+- [Docker](https://docs.docker.com/engine/install/) (for PostgreSQL)
+
+```bash
+# 1. Copy environment config
+cp .env.example .env
+
+# 2. Start PostgreSQL (Docker)
+docker compose -f infrastructure/docker/docker-compose.yml up -d
+
+# 3. Install backend dependencies
+cd backend && npm install
+
+# 4. Install Flutter dependencies
+cd android_app && flutter pub get
+
+# 5. Run backend development server
+cd backend && npm run dev
+
+# 6. Run Flutter app
+cd android_app && flutter run
+```
+
+The API will be available at `http://localhost:8080`.
+
+## Project Structure
+
+```
+clean-project/
+├── README.md                 # This file
+├── .env.example             # Environment configuration
+├── .gitignore               # Git ignore rules
+├── infrastructure/          # Docker and deployment configs
+│   └── docker/
+│       └── docker-compose.yml
+├── specs/                   # API specifications and design docs
+│   ├── API_FIRST_ENDPOINTS.md
+│   └── FIRST_VERTICAL_SLICE.md
+├── backend/                # Node.js/Express API
+│   ├── tsconfig.json        # TypeScript configuration
+│   ├── package.json         # Dependencies and scripts
+│   ├── src/               # Source TypeScript files
+│   │   ├── index.ts       # Entry point - server setup
+│   │   ├── auth/          # Authentication (crypto, middleware, routes)
+│   │   ├── db/            # Database connection pool
+│   │   ├── emergencies/   # Priority engine and routes
+│   │   ├── matching/      # Ambulance matching service with graph algorithms
+│   │   └── shared/        # Shared utilities (http error handler)
+│   └── dist/              # Compiled JavaScript output
+├── android_app/           # Flutter mobile app
+│   ├── android/             # Android module (API level 34+)
+│   ├── ios/                 # iOS module
+│   ├── lib/                 # Dart source files
+│   ├── pubspec.yaml       # Flutter dependencies
+│   └── .dart_tool/        # Flutter tool configuration
+├── graphify-out/          # Knowledge graph outputs (generated by graphify)
+│   ├── graph.json          # Raw graph data (116 nodes, 171 edges)
+│   ├── GRAPH_REPORT.md     # Audit report with communities and insights
+│   ├── graph.html          # Interactive graph visualization
+│   └── .graphify_*.json    # Internal graphify state files
+└── docs/                  # Documentation
+    ├── API_FIRST_ENDPOINTS.md
+    └── FIRST_VERTICAL_SLICE.md
+```
+
+## API Endpoints
+
+### Auth
+
+- `POST /api/v1/auth/login` - Authenticate and receive JWT token
+- `GET /api/v1/auth/me` - Get current user info (requires auth)
+
+### Emergency Management
+
+- `POST /api/v1/emergencies` - Create a new emergency (requires PATIENT or ADMIN role)
+- `GET /api/v1/emergencies/:id` - Get emergency details with events and assignments
+- `POST /api/v1/emergencies/:id/match` - Find best ambulance match (requires PATIENT or ADMIN role)
+
+### Ambulance Management
+
+- `GET /api/v1/ambulances` - List ambulances
+- `POST /api/v1/ambulances` - Register a new ambulance
+- `GET /api/v1/ambulances/:id` - Get ambulance details
+- `PATCH /api/v1/ambulances/:id` - Update ambulance status/capabilities
+
+### Traffic Management
+
+- `GET /api/v1/traffic/tasks` - Get traffic tasks
+- `POST /api/v1/route-segments/:id/prepare` - Prepare a route segment
+- `POST /api/v1/route-segments/:id/clear` - Clear a route segment
+- `POST /api/v1/route-segments/:id/block` - Block a route segment
+
+### Admin
+
+- `GET /api/v1/admin/emergencies` - List all emergencies
+- `GET /api/v1/admin/audit` - Get audit logs
+
+## Demo Credentials
+
+All seeded demo users use password `demo1234`:
+
+- `patient@example.test` / phone `9000000001`
+- `operator@example.test` / phone `9000000002`
+- `police@example.test` / phone `9000000003`
+- `provider@example.test` / phone `9000000004`
+- `admin@example.test` / phone `9000000005`
+
+## Development
+
+### Graphify Knowledge Graph
+
+```bash
+# Full rebuild (code only, no LLM key needed)
+graphify . --code-only
+
+# Full pipeline with clustering
+graphify .  # will prompt for API key for semantic extraction if docs exist
+
+# Just cluster existing graph
+graphify cluster-only
+```
+
+### Flutter Development
+
+```bash
+cd android_app
+flutter pub get           # Install dependencies
+flutter run               # Run on connected device/emulator
+flutter build apk --debug # Build Android APK (mandatory verification after every edit!)
+flutter build ios         # Build iOS app
+```
+
+**Mandatory**: After every code edit, run `./gradlew assembleDebug` (from android_app/) to verify the Flutter build succeeds. This is the final verification that:
+- Dart code compiles without errors
+- No .XML or Compose violations were introduced
+- The Android APK builds successfully with all changes
+- The AppConfig and --dart-define injection still works
+
+### Backend
+
+```bash
+cd backend
+npm run build           # Compile TypeScript
+npm test                # Run vitest tests
+npm run dev             # Start development server
+```
+
+## Flutter App Integration
+
+The Flutter app connects to the Node.js backend via REST API and WebSocket:
+
+- **API Base URL**: `http://localhost:8080/api/v1` (development) or production URL (Railway HTTPS origin via `--dart-define=API_BASE_URL=...`)
+- **Authentication**: JWT token stored in `flutter_secure_storage`, sent via `Authorization: Bearer <token>` header (managed via Dio interceptor in `ApiClient`)
+- **WebSocket**: Connect to `/ws` endpoint for real-time emergency updates (derived from API base scheme: `https://` → `wss://`, `http://` → `ws://`)
+- **Emulator localhost**: `10.0.2.2` maps to host machine; use `10.0.2.2:8080` for emulator development
+- **OSM Tiles**: `https://tile.openstreetmap.org/{z}/{x}/{y}.png` (no API keys required)
+- **Demo Credentials**: All users use password `demo1234`
+
+### Key Flutter Screens
+
+1. **Auth Screen** - Login/registration with phone number
+2. **Patient Dashboard** - Create emergencies, view matches, navigate to LiveEmergencyMapWidget after ambulance assignment (Step 5)
+3. **Operator Dashboard** - View assigned emergencies, accept/reject ambulances, live GPS tracking with WebSocket updates
+4. **Traffic Police Dashboard** - Manage route segments, block/clear roads, live segment status from WebSocket
+5. **Provider Dashboard** - Manage ambulance status and capabilities, fleet listing with live GPS indicators
+6. **Admin Dashboard** - View all emergencies and audit logs, read-only LiveEmergencyMap view on tap
+
+## Production Considerations
+
+This is a prototype foundation. Production deployment needs:
+
+- Mature identity provider / session strategy (Firebase Auth, Auth0, etc.)
+- Secret management (JWT_SECRET, database credentials)
+- Rate limiting and input validation
+- Observability (logging, metrics, tracing)
+- Formal medical governance and routing integration
+- Deployment hardening and container orchestration (Kubernetes, Docker Swarm)
+- Real routing API integration (maps, traffic data, GPS)
+- Push notifications for real-time alerts
+- App store deployment (Google Play Store, Apple App Store)
+
+## License
+
+MIT

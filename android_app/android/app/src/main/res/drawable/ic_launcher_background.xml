@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Full-bleed logo as the adaptive background.
+     The background layer fills the entire 108dp canvas, so putting the logo
+     here (rather than padding it into the foreground safe zone) lets it bleed
+     edge to edge once the launcher applies its mask. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:drawable="@mipmap/ic_launcher" />
+</layer-list>

@@ -1,0 +1,60 @@
+{
+  "name": "ambulance-emergency-backend",
+  "version": "1.0.0",
+  "description": "Backend API for Ambulance Emergency Responder",
+  "main": "dist/index.js",
+  "engines": {
+    "node": ">=20.11.0"
+  },
+  "scripts": {
+    "dev": "tsx watch src/index.ts",
+    "build": "npx prisma generate",
+    "build:local": "tsc",
+    "generate": "prisma generate",
+    "generate:postgres": "prisma generate --schema prisma/schema.postgres.prisma",
+    "postinstall": "prisma generate",
+    "start": "node dist/index.js",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "db:generate": "prisma generate",
+    "db:generate:postgres": "prisma generate --schema prisma/schema.postgres.prisma",
+    "db:push": "prisma db push",
+    "db:migrate": "prisma migrate dev",
+    "db:migrate:postgres": "prisma migrate dev --schema prisma/schema.postgres.prisma",
+    "db:migrate:deploy:postgres": "prisma migrate deploy --schema prisma/schema.postgres.prisma",
+    "db:migrate:status:postgres": "prisma migrate status --schema prisma/schema.postgres.prisma",
+    "db:seed": "tsx prisma/seed.ts",
+    "demo:seed": "tsx prisma/seed-demo.ts",
+    "db:studio": "prisma studio",
+    "create:admin": "tsx prisma/create-admin.ts",
+    "start:cloud": "npx prisma generate && npx prisma db push --accept-data-loss && npx tsx prisma/seed.ts && npx tsx prisma/seed-demo.ts && npx tsx src/index.ts"
+  },
+  "dependencies": {
+    "@prisma/client": "^5.22.0",
+    "bcryptjs": "^2.4.3",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "express": "^4.21.1",
+    "jsonwebtoken": "^9.0.2",
+    "supertest": "^7.3.1",
+    "uuid": "^10.0.0",
+    "ws": "^8.22.0",
+    "zod": "^3.23.8",
+    "tsx": "^4.19.2",
+    "prisma": "^5.22.0"
+  },
+  "devDependencies": {
+    "@types/bcryptjs": "^2.4.6",
+    "@types/cors": "^2.8.17",
+    "@types/express": "^4.17.21",
+    "@types/jsonwebtoken": "^9.0.6",
+    "@types/node": "^22.9.0",
+    "@types/supertest": "^7.2.1",
+    "@types/uuid": "^10.0.0",
+    "@types/ws": "^8.18.2",
+    "prisma": "^5.22.0",
+    "tsx": "^4.19.2",
+    "typescript": "^5.6.3",
+    "vitest": "^2.1.4"
+  }
+}

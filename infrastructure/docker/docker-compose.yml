@@ -1,0 +1,20 @@
+services:
+  postgres:
+    image: postgres:16
+    container_name: emergency-platform-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: emergency_platform
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5432:5432"
+    volumes:
+      - emergency_postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d emergency_platform"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+volumes:
+  emergency_postgres:

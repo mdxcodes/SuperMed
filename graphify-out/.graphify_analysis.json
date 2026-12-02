@@ -1,0 +1,263 @@
+{
+  "communities": {
+    "0": [
+      "backend_src_auth_crypto_verifytoken",
+      "backend_src_auth_middleware",
+      "backend_src_auth_middleware_authuser",
+      "backend_src_auth_middleware_express",
+      "backend_src_auth_middleware_request",
+      "backend_src_auth_middleware_requireauth",
+      "backend_src_auth_middleware_requireroles",
+      "backend_src_auth_routes",
+      "backend_src_auth_routes_loginschema",
+      "backend_src_db_pool",
+      "backend_src_db_pool_pool",
+      "backend_src_routes_auth_routes",
+      "backend_src_routes_auth_routes_loginschema",
+      "backend_src_routes_auth_routes_router",
+      "backend_src_routes_emergencies_routes",
+      "backend_src_routes_emergencies_routes_createschema",
+      "backend_src_routes_emergencies_routes_router",
+      "backend_src_shared_http",
+      "backend_src_shared_http_asynchandler",
+      "backend_src_shared_http_httperror",
+      "ref_crypto",
+      "ref_express",
+      "ref_middleware",
+      "ref_priority",
+      "ref_zod"
+    ],
+    "1": [
+      "backend_package",
+      "backend_package_devdependencies",
+      "backend_package_devdependencies_tsx",
+      "backend_package_devdependencies_types_cors",
+      "backend_package_devdependencies_types_express",
+      "backend_package_devdependencies_types_node",
+      "backend_package_devdependencies_types_pg",
+      "backend_package_devdependencies_types_ws",
+      "backend_package_devdependencies_typescript",
+      "backend_package_devdependencies_vitest",
+      "backend_package_name",
+      "backend_package_private",
+      "ref_tsx",
+      "ref_types_cors",
+      "ref_types_express",
+      "ref_types_node",
+      "ref_types_pg",
+      "ref_types_ws",
+      "ref_typescript",
+      "ref_vitest"
+    ],
+    "2": [
+      "infrastructure_docker_docker_compose",
+      "infrastructure_docker_docker_compose_environment_postgres_db",
+      "infrastructure_docker_docker_compose_environment_postgres_password",
+      "infrastructure_docker_docker_compose_environment_postgres_user",
+      "infrastructure_docker_docker_compose_healthcheck_interval",
+      "infrastructure_docker_docker_compose_healthcheck_retries",
+      "infrastructure_docker_docker_compose_healthcheck_test",
+      "infrastructure_docker_docker_compose_healthcheck_timeout",
+      "infrastructure_docker_docker_compose_postgres_container_name",
+      "infrastructure_docker_docker_compose_postgres_environment",
+      "infrastructure_docker_docker_compose_postgres_healthcheck",
+      "infrastructure_docker_docker_compose_postgres_image",
+      "infrastructure_docker_docker_compose_postgres_ports",
+      "infrastructure_docker_docker_compose_postgres_restart",
+      "infrastructure_docker_docker_compose_postgres_volumes",
+      "infrastructure_docker_docker_compose_services",
+      "infrastructure_docker_docker_compose_services_postgres",
+      "infrastructure_docker_docker_compose_volumes",
+      "infrastructure_docker_docker_compose_volumes_emergency_postgres"
+    ],
+    "3": [
+      "backend_package_dependencies",
+      "backend_package_dependencies_cors",
+      "backend_package_dependencies_dotenv",
+      "backend_package_dependencies_express",
+      "backend_package_dependencies_pg",
+      "backend_package_dependencies_ws",
+      "backend_package_dependencies_zod",
+      "backend_src_auth_routes_router",
+      "backend_src_index",
+      "backend_src_index_app",
+      "backend_src_index_server",
+      "backend_src_index_wss",
+      "ref_cors",
+      "ref_dotenv",
+      "ref_emergencies_routes",
+      "ref_node_http",
+      "ref_pg",
+      "ref_ws"
+    ],
+    "4": [
+      "backend_tsconfig",
+      "backend_tsconfig_compileroptions",
+      "backend_tsconfig_compileroptions_esmoduleinterop",
+      "backend_tsconfig_compileroptions_module",
+      "backend_tsconfig_compileroptions_moduleresolution",
+      "backend_tsconfig_compileroptions_outdir",
+      "backend_tsconfig_compileroptions_rootdir",
+      "backend_tsconfig_compileroptions_skiplibcheck",
+      "backend_tsconfig_compileroptions_strict",
+      "backend_tsconfig_compileroptions_target",
+      "backend_tsconfig_include"
+    ],
+    "5": [
+      "backend_src_auth_crypto",
+      "backend_src_auth_crypto_claims",
+      "backend_src_auth_crypto_hashpassword",
+      "backend_src_auth_crypto_issuetoken",
+      "backend_src_auth_crypto_verifypassword",
+      "ref_config_env",
+      "ref_node_crypto"
+    ],
+    "6": [
+      "backend_src_emergencies_priority",
+      "backend_src_emergencies_priority_determinepriority",
+      "backend_src_emergencies_priority_emergencyinput",
+      "backend_src_emergencies_priority_priorityresult",
+      "backend_src_emergencies_priority_requirementprofile",
+      "backend_src_emergencies_priority_requirementsforemergency"
+    ],
+    "7": [
+      "backend_package_scripts",
+      "backend_package_scripts_build",
+      "backend_package_scripts_dev",
+      "backend_package_scripts_start",
+      "backend_package_scripts_test"
+    ],
+    "8": [
+      "backend_src_matching_service",
+      "backend_src_matching_service_candidate",
+      "backend_src_matching_service_findbestambulance",
+      "backend_src_matching_service_haversinekm",
+      "backend_src_matching_service_requirementprofile"
+    ]
+  },
+  "cohesion": {
+    "0": 0.17,
+    "1": 0.14210526315789473,
+    "2": 0.10526315789473684,
+    "3": 0.11764705882352941,
+    "4": 0.18181818181818182,
+    "5": 0.2857142857142857,
+    "6": 0.3333333333333333,
+    "7": 0.4,
+    "8": 0.5
+  },
+  "gods": [
+    {
+      "id": "backend_tsconfig_compileroptions",
+      "label": "compilerOptions",
+      "degree": 9
+    },
+    {
+      "id": "ref_express",
+      "label": "express",
+      "degree": 8
+    },
+    {
+      "id": "infrastructure_docker_docker_compose_services_postgres",
+      "label": "postgres",
+      "degree": 8
+    },
+    {
+      "id": "backend_src_shared_http_httperror",
+      "label": "httpError()",
+      "degree": 7
+    },
+    {
+      "id": "backend_src_auth_middleware_requireauth",
+      "label": "requireAuth()",
+      "degree": 6
+    },
+    {
+      "id": "backend_src_db_pool_pool",
+      "label": "pool",
+      "degree": 6
+    },
+    {
+      "id": "ref_zod",
+      "label": "zod",
+      "degree": 5
+    },
+    {
+      "id": "infrastructure_docker_docker_compose_postgres_healthcheck",
+      "label": "healthcheck",
+      "degree": 5
+    },
+    {
+      "id": "backend_package_scripts",
+      "label": "scripts",
+      "degree": 5
+    },
+    {
+      "id": "backend_src_shared_http_asynchandler",
+      "label": "asyncHandler()",
+      "degree": 4
+    }
+  ],
+  "surprises": [
+    {
+      "source": "requireAuth()",
+      "target": "verifyToken()",
+      "source_files": [
+        "backend/src/auth/middleware.ts",
+        "backend/src/auth/crypto.ts"
+      ],
+      "confidence": "EXTRACTED",
+      "relation": "calls",
+      "why": "cross-file semantic connection"
+    },
+    {
+      "source": "requireAuth()",
+      "target": "httpError()",
+      "source_files": [
+        "backend/src/auth/middleware.ts",
+        "backend/src/shared/http.ts"
+      ],
+      "confidence": "EXTRACTED",
+      "relation": "calls",
+      "why": "cross-file semantic connection"
+    },
+    {
+      "source": "requireRoles()",
+      "target": "httpError()",
+      "source_files": [
+        "backend/src/auth/middleware.ts",
+        "backend/src/shared/http.ts"
+      ],
+      "confidence": "EXTRACTED",
+      "relation": "calls",
+      "why": "cross-file semantic connection"
+    }
+  ],
+  "questions": [
+    {
+      "type": "bridge_node",
+      "question": "Why does `express` connect `Auth Middleware` to `TypeScript Project`, `API Server`?",
+      "why": "High betweenness centrality (0.119) - this node is a cross-community bridge."
+    },
+    {
+      "type": "low_cohesion",
+      "question": "Should `TypeScript Project` be split into smaller, more focused modules?",
+      "why": "Cohesion score 0.14210526315789473 - nodes in this community are weakly interconnected."
+    },
+    {
+      "type": "bridge_node",
+      "question": "Why does `zod` connect `Auth Middleware` to `TypeScript Project`, `API Server`?",
+      "why": "High betweenness centrality (0.062) - this node is a cross-community bridge."
+    },
+    {
+      "type": "low_cohesion",
+      "question": "Should `Database Health` be split into smaller, more focused modules?",
+      "why": "Cohesion score 0.10526315789473684 - nodes in this community are weakly interconnected."
+    },
+    {
+      "type": "low_cohesion",
+      "question": "Should `API Server` be split into smaller, more focused modules?",
+      "why": "Cohesion score 0.11764705882352941 - nodes in this community are weakly interconnected."
+    }
+  ]
+}

@@ -1,0 +1,139 @@
+---
+id: c6665e6b-1edd-45e3-b0ea-70c5258520c0
+---
+flowchart TB
+    %% ══════════════════════════════════════════════════════════════════════
+    %%  FLUTTER CLIENT TECH STACK — Dart 3.13 · clean architecture · Riverpod
+    %% ══════════════════════════════════════════════════════════════════════
+
+    BOOT["fa:fa-power-off main.dart<br/>ProviderScope · theme · auth bootstrap · global socket observer"]
+
+    subgraph FEATURES["features/ — presentation layer (Riverpod state)"]
+        direction LR
+
+        subgraph FAUTH["auth"]
+            A1["fa:fa-sign-in login_screen<br/>auth_notifier · auth_providers<br/>role-based redirect"]
+        end
+
+        subgraph FPAT["patient"]
+            A2["fa:fa-user 7 screens<br/>home · emergency_type · condition<br/>location · matching · assignment · review<br/>emergency_notifier"]
+        end
+
+        subgraph FOPR["operator"]
+            A3["fa:fa-ambulance 5 screens<br/>home · inbox · assignment_detail · trip<br/>corridor_status_card<br/>operator_notifier"]
+        end
+
+        subgraph FTRF["traffic_police"]
+            A4["fa:fa-road 4 screens + widgets<br/>home · operations · junction_detail<br/>blockage_report · duty panel<br/>traffic_notifier · officer_notifier"]
+        end
+
+        subgraph FRT["realtime"]
+            A5["fa:fa-bolt cross-cutting<br/>realtime_lifecycle_observer<br/>realtime_notifier · realtime_event_applier"]
+        end
+    end
+
+    subgraph DOMAINL["domain/ — pure Dart, no framework imports"]
+        direction LR
+        D1["fa:fa-check-square auth<br/>usecases · repository interface"]
+        D2["fa:fa-check-square emergency<br/>usecases · repository interface"]
+        D3["fa:fa-check-square traffic<br/>usecases · repository interface"]
+        D4["fa:fa-clock-o AppLifecyclePolicy<br/>suspend · resume · throttle rules<br/>unit-testable without widget binding"]
+    end
+
+    subgraph DATAL["data/ — implementations"]
+        direction LR
+        B1["fa:fa-cloud remote datasources<br/>auth · emergency · traffic<br/>Dio + JWT interceptor"]
+        B2["fa:fa-random realtime_client<br/>cursor_store · event_deduplicator<br/>realtime_event model + .g.dart"]
+        B3["fa:fa-code freezed models<br/>traffic · emergency · operator · enums<br/>hand-maintained .g.dart codegen"]
+        B4["fa:fa-link repository impls<br/>auth · emergency · traffic<br/>REST-first, socket accelerates"]
+    end
+
+    subgraph COREL["core/ — shared infrastructure"]
+        direction LR
+        C1["fa:fa-cog config<br/>app_config per-platform base URL"]
+        C2["fa:fa-plug network<br/>api_client · Dio instance"]
+        C3["fa:fa-lock storage<br/>secure_storage wrapper"]
+        C4["fa:fa-compass routing<br/>app_router · role guards"]
+        C5["fa:fa-magic theme · widgets · errors<br/>app_theme · common_widgets · app_errors"]
+    end
+
+    subgraph PACKAGES["pubspec.yaml — dependencies + dev_dependencies"]
+        direction LR
+        P1["fa:fa-cubes flutter_riverpod 2<br/>riverpod_annotation · riverpod_generator"]
+        P2["fa:fa-compass go_router 14"]
+        P3["fa:fa-cloud dio 5"]
+        P4["fa:fa-random web_socket_channel 3"]
+        P5["fa:fa-lock flutter_secure_storage 9<br/>shared_preferences 2"]
+        P6["fa:fa-code freezed 2 · json_serializable 6<br/>build_runner 2"]
+        P7["fa:fa-map-marker-alt geolocator 13<br/>google_maps_flutter 2"]
+        P8["fa:fa-bell firebase_messaging 15<br/>flutter_local_notifications 18"]
+        P9["fa:fa-check flutter_lints 6"]
+    end
+
+    subgraph TESTS["test/ — 76 widget tests"]
+        direction LR
+        T1["fa:fa-mobile traffic_police 18 · officer_location 9"]
+        T2["fa:fa-bolt realtime 20 · lifecycle 23"]
+    end
+
+    %% ─────────────── flows ───────────────
+    BOOT --> FAUTH
+    BOOT --> C4
+    FAUTH --> A1
+    FPAT --> A2
+    FOPR --> A3
+    FTRF --> A4
+    FRT --> A5
+    A1 --> D1
+    A2 --> D2
+    A3 --> D2
+    A4 --> D3
+    A5 --> D4
+    D1 --> B4
+    D2 --> B4
+    D3 --> B4
+    B4 --> B1
+    B4 --> B2
+    B1 --> C2
+    B2 --> C3
+    B2 --> B3
+    C2 --> P3
+    C2 --> P4
+    C3 --> P5
+    C4 --> P2
+    B4 --> T1
+    D4 --> T2
+
+    %% ─────────────── node styles ───────────────
+    classDef boot fill:#0D47A1,stroke:#072C6B,stroke-width:2px,color:#E3F2FD
+    classDef feat fill:#1565C0,stroke:#0D47A1,stroke-width:2px,color:#E3F2FD
+    classDef dom fill:#5E35B1,stroke:#4527A0,stroke-width:2px,color:#EDE7F6
+    classDef datal fill:#00897B,stroke:#00695C,stroke-width:2px,color:#E0F2F1
+    classDef core fill:#EF6C00,stroke:#E65100,stroke-width:2px,color:#FFF3E0
+    classDef pkg fill:#0277BD,stroke:#01579B,stroke-width:2px,color:#E1F5FE
+    classDef test fill:#2E7D32,stroke:#1B5E20,stroke-width:2px,color:#E8F5E9
+
+    class BOOT boot
+    class A1,A2,A3,A4,A5 feat
+    class D1,D2,D3,D4 dom
+    class B1,B2,B3,B4 datal
+    class C1,C2,C3,C4,C5 core
+    class P1,P2,P3,P4,P5,P6,P7,P8,P9 pkg
+    class T1,T2 test
+
+    %% ─────────────── container styles ───────────────
+    style FEATURES fill:#F4F8FE,stroke:#1565C0,stroke-width:2px
+    style FAUTH fill:#E3F0FF,stroke:#1E88E5,stroke-width:1px
+    style FPAT fill:#E3F0FF,stroke:#1E88E5,stroke-width:1px
+    style FOPR fill:#E3F0FF,stroke:#1E88E5,stroke-width:1px
+    style FTRF fill:#E3F0FF,stroke:#1E88E5,stroke-width:1px
+    style FRT fill:#FFF8E1,stroke:#F9A825,stroke-width:1px
+    style DOMAINL fill:#EDE7F6,stroke:#5E35B1,stroke-width:2px
+    style DATAL fill:#E0F2F1,stroke:#00897B,stroke-width:2px
+    style COREL fill:#FFF3E0,stroke:#FB8C00,stroke-width:2px
+    style PACKAGES fill:#E1F5FE,stroke:#0277BD,stroke-width:2px
+    style TESTS fill:#E8F5E9,stroke:#43A047,stroke-width:1px
+
+    linkStyle 16 stroke:#0277BD,stroke-width:2px
+    linkStyle 17,18 stroke:#E65100,stroke-width:2px
+    linkStyle 22,23 stroke:#37474F,stroke-width:2px

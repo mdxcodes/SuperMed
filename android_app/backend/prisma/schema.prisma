@@ -1,0 +1,517 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id                     String                 @id @default(uuid())
+  email                  String                 @unique
+  passwordHash           String
+  name                   String
+  role                   String
+  phone                  String?
+  avatarUrl              String?
+  isActive               Boolean                @default(true)
+  createdAt              DateTime               @default(now())
+  updatedAt              DateTime               @updatedAt
+  inspections            AmbulanceInspection[]
+  ambulanceProvider      AmbulanceProvider?
+  operatorAssignments    Assignment[]           @relation("OperatorAssignments")
+  auditLogs              AuditLog[]
+  assignedClearanceTasks ClearanceTask[]        @relation("AssignedOfficer")
+  clearanceTaskEvents    ClearanceTaskEvent[]   @relation("TaskEventActor")
+  corridorEvents         CorridorEvent[]        @relation("EventActor")
+  assignedEmergencies    Emergency[]            @relation("OperatorAssignedEmergencies")
+  patientEmergencies     Emergency[]            @relation("PatientEmergencies")
+  events                 EmergencyEvent[]       @relation("EventActor")
+  operatorProfile        OperatorProfile?
+  realtimeSessions       RealtimeSession[]
+  realtimeSubscriptions  RealtimeSubscription[]
+  refreshTokens          RefreshToken[]
+  assignedRouteSegments  RouteSegment[]         @relation("SegmentOfficer")
+  trafficPoliceProfile   TrafficPoliceProfile?
+
+  @@index([email])
+  @@index([role])
+}
+
+model OperatorProfile {
+  id             String     @id @default(uuid())
+  userId         String     @unique
+  ambulanceId    String?
+  isActive       Boolean    @default(true)
+  qualifications String     @default("")
+  createdAt      DateTime   @default(now())
+  updatedAt      DateTime   @updatedAt
+  ambulance      Ambulance? @relation("AmbulanceOperators", fields: [ambulanceId], references: [id])
+  user           User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([ambulanceId])
+}
+
+model AmbulanceProvider {
+  id           String      @id @default(uuid())
+  userId       String      @unique
+  name         String
+  contactPhone String?
+  contactEmail String?
+  isActive     Boolean     @default(true)
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @updatedAt
+  ambulances   Ambulance[]
+  user         User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([name])
+}
+
+model TrafficPoliceProfile {
+  id                       String    @id @default(uuid())
+  userId                   String    @unique
+  badgeNumber              String?   @unique
+  department               String?
+  isActive                 Boolean   @default(true)
+  qualifications           String    @default("")
+  dutyStatus               String    @default("OFF_DUTY")
+  dutyStatusUpdatedAt      DateTime?
+  currentLatitude          Float?
+  currentLongitude         Float?
+  currentLocationAccuracyM Float?
+  currentLocationUpdatedAt DateTime?
+  baseLatitude             Float?
+  baseLongitude            Float?
+  baseLabel                String?
+  createdAt                DateTime  @default(now())
+  updatedAt                DateTime  @updatedAt
+  user                     User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([badgeNumber])
+  @@index([dutyStatus])
+  @@index([currentLocationUpdatedAt])
+}
+
+model Ambulance {
+  id                  String                @id @default(uuid())
+  callSign            String                @unique
+  type                String
+  providerId          String?
+  providerName        String?
+  currentLat          Float?
+  currentLng          Float?
+  heading             Float?
+  lastLocationAt      DateTime?
+  capabilities        String                @default("")
+  status              String                @default("AVAILABLE")
+  isActive            Boolean               @default(true)
+  createdAt           DateTime              @default(now())
+  updatedAt           DateTime              @updatedAt
+  provider            AmbulanceProvider?    @relation(fields: [providerId], references: [id])
+  inspections         AmbulanceInspection[]
+  assignments         Assignment[]
+  assignedEmergencies Emergency[]           @relation("AmbulanceEmergencies")
+  equipment           Equipment[]
+  operators           OperatorProfile[]     @relation("AmbulanceOperators")
+
+  @@index([isActive])
+  @@index([type])
+  @@index([providerId])
+  @@index([status])
+  @@index([lastLocationAt])
+}
+
+model Equipment {
+  id           String    @id @default(uuid())
+  ambulanceId  String
+  name         String
+  category     String
+  quantity     Int       @default(1)
+  isMandatory  Boolean   @default(false)
+  isFunctional Boolean   @default(true)
+  expiryDate   DateTime?
+  notes        String?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+  ambulance    Ambulance @relation(fields: [ambulanceId], references: [id], onDelete: Cascade)
+
+  @@index([ambulanceId])
+  @@index([category])
+}
+
+model AmbulanceInspection {
+  id                       String    @id @default(uuid())
+  ambulanceId              String
+  inspectorId              String
+  outcome                  String
+  checklistItems           String
+  mandatoryEquipmentChecks String?
+  documentChecks           String?
+  failedItems              String?
+  notes                    String?
+  inspectedAt              DateTime  @default(now())
+  validUntil               DateTime?
+  createdAt                DateTime  @default(now())
+  updatedAt                DateTime  @updatedAt
+  inspector                User      @relation(fields: [inspectorId], references: [id])
+  ambulance                Ambulance @relation(fields: [ambulanceId], references: [id], onDelete: Cascade)
+
+  @@index([ambulanceId])
+  @@index([inspectorId])
+  @@index([outcome])
+  @@index([inspectedAt])
+}
+
+model Emergency {
+  id                  String           @id @default(uuid())
+  type                String
+  priority            String
+  status              String           @default("REQUESTED")
+  patientId           String
+  assessment          String
+  location            String
+  hospitalLocation    String?
+  patientPhone        String?
+  callerPhone         String?
+  notes               String?
+  pickupLat           Float
+  pickupLng           Float
+  destinationLat      Float?
+  destinationLng      Float?
+  routePolyline       String?
+  assignedAmbulanceId String?
+  assignedOperatorId  String?
+  createdAt           DateTime         @default(now())
+  updatedAt           DateTime         @updatedAt
+  assignedAt          DateTime?
+  completedAt         DateTime?
+  assignment          Assignment?
+  clearanceTasks      ClearanceTask[]
+  corridors           Corridor?
+  assignedOperator    User?            @relation("OperatorAssignedEmergencies", fields: [assignedOperatorId], references: [id])
+  assignedAmbulance   Ambulance?       @relation("AmbulanceEmergencies", fields: [assignedAmbulanceId], references: [id])
+  patient             User             @relation("PatientEmergencies", fields: [patientId], references: [id])
+  events              EmergencyEvent[]
+  routeSegments       RouteSegment[]
+
+  @@index([patientId])
+  @@index([status])
+  @@index([assignedOperatorId])
+  @@index([createdAt])
+}
+
+model Assignment {
+  id               String    @id @default(uuid())
+  emergencyId      String    @unique
+  operatorId       String
+  ambulanceId      String
+  assignmentStatus String    @default("PENDING")
+  currentTripState String    @default("ASSIGNED")
+  assignedAt       DateTime  @default(now())
+  acceptedAt       DateTime?
+  startedAt        DateTime?
+  completedAt      DateTime?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+  ambulance        Ambulance @relation(fields: [ambulanceId], references: [id])
+  operator         User      @relation("OperatorAssignments", fields: [operatorId], references: [id])
+  emergency        Emergency @relation(fields: [emergencyId], references: [id], onDelete: Cascade)
+
+  @@index([operatorId])
+  @@index([ambulanceId])
+  @@index([assignmentStatus])
+  @@index([currentTripState])
+}
+
+model EmergencyEvent {
+  id          String    @id @default(uuid())
+  emergencyId String
+  eventType   String
+  actorId     String
+  actorRole   String
+  details     String?
+  createdAt   DateTime  @default(now())
+  actor       User      @relation("EventActor", fields: [actorId], references: [id])
+  emergency   Emergency @relation(fields: [emergencyId], references: [id], onDelete: Cascade)
+
+  @@index([emergencyId])
+  @@index([eventType])
+  @@index([actorId])
+}
+
+model RefreshToken {
+  id        String   @id @default(uuid())
+  token     String   @unique
+  userId    String
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([token])
+}
+
+model Junction {
+  id                 String         @id @default(uuid())
+  name               String
+  description        String?
+  latitude           Float?
+  longitude          Float?
+  approachDirections String         @default("")
+  signalState        String         @default("UNKNOWN")
+  isActive           Boolean        @default(true)
+  createdAt          DateTime       @default(now())
+  updatedAt          DateTime       @updatedAt
+  routeSegments      RouteSegment[]
+
+  @@index([isActive])
+  @@index([name])
+}
+
+model RouteSegment {
+  id                    String               @id @default(uuid())
+  corridorId            String
+  emergencyId           String
+  junctionId            String?
+  routePhase            String
+  sequenceOrder         Int
+  name                  String
+  startLat              Float
+  startLng              Float
+  endLat                Float
+  endLng                Float
+  status                String               @default("PENDING")
+  clearedByOfficerId    String?
+  assignedOfficerId     String?
+  ambulanceEtaMinutes   Int?
+  ambulanceApproachTime DateTime?
+  clearedAt             DateTime?
+  passedAt              DateTime?
+  createdAt             DateTime             @default(now())
+  updatedAt             DateTime             @updatedAt
+  assignmentDecisions   AssignmentDecision[]
+  clearanceTasks        ClearanceTask[]
+  assignedOfficer       User?                @relation("SegmentOfficer", fields: [assignedOfficerId], references: [id])
+  junction              Junction?            @relation(fields: [junctionId], references: [id])
+  emergency             Emergency            @relation(fields: [emergencyId], references: [id], onDelete: Cascade)
+  corridor              Corridor             @relation(fields: [corridorId], references: [id], onDelete: Cascade)
+
+  @@unique([corridorId, routePhase, sequenceOrder])
+  @@index([corridorId])
+  @@index([emergencyId])
+  @@index([startLat, startLng])
+  @@index([endLat, endLng])
+  @@index([status])
+  @@index([sequenceOrder])
+}
+
+model ClearanceTask {
+  id                  String               @id @default(uuid())
+  routeSegmentId      String
+  emergencyId         String
+  assignedOfficerId   String?
+  assignmentMethod    String               @default("UNASSIGNED")
+  taskStatus          String               @default("PENDING")
+  createdAt           DateTime             @default(now())
+  notifiedAt          DateTime?
+  preparedAt          DateTime?
+  clearedAt           DateTime?
+  passedAt            DateTime?
+  blockageReason      String?
+  blockageNotes       String?
+  updatedAt           DateTime             @updatedAt
+  assignmentDecisions AssignmentDecision[]
+  assignedOfficer     User?                @relation("AssignedOfficer", fields: [assignedOfficerId], references: [id])
+  emergency           Emergency            @relation(fields: [emergencyId], references: [id], onDelete: Cascade)
+  routeSegment        RouteSegment         @relation(fields: [routeSegmentId], references: [id], onDelete: Cascade)
+  events              ClearanceTaskEvent[]
+
+  @@index([emergencyId])
+  @@index([assignedOfficerId])
+  @@index([taskStatus])
+  @@index([routeSegmentId])
+}
+
+model ClearanceTaskEvent {
+  id              String        @id @default(uuid())
+  clearanceTaskId String
+  eventType       String
+  actorId         String
+  actorRole       String
+  details         String?
+  createdAt       DateTime      @default(now())
+  actor           User          @relation("TaskEventActor", fields: [actorId], references: [id])
+  clearanceTask   ClearanceTask @relation(fields: [clearanceTaskId], references: [id], onDelete: Cascade)
+
+  @@index([clearanceTaskId])
+  @@index([eventType])
+}
+
+model Corridor {
+  id                 String          @id @default(uuid())
+  emergencyId        String          @unique
+  currentRoutePhase  String          @default("TO_PATIENT")
+  corridorStatus     String          @default("ACTIVE")
+  routeChangeReason  String?
+  previousCorridorId String?
+  completedAt        DateTime?
+  createdAt          DateTime        @default(now())
+  updatedAt          DateTime        @updatedAt
+  emergency          Emergency       @relation(fields: [emergencyId], references: [id], onDelete: Cascade)
+  events             CorridorEvent[]
+  routeSegments      RouteSegment[]
+
+  @@index([emergencyId])
+  @@index([corridorStatus])
+  @@index([currentRoutePhase])
+}
+
+model CorridorEvent {
+  id         String   @id @default(uuid())
+  corridorId String
+  eventType  String
+  actorId    String
+  actorRole  String
+  details    String?
+  createdAt  DateTime @default(now())
+  actor      User     @relation("EventActor", fields: [actorId], references: [id])
+  corridor   Corridor @relation(fields: [corridorId], references: [id], onDelete: Cascade)
+
+  @@index([corridorId])
+  @@index([eventType])
+}
+
+model AssignmentDecision {
+  id                         String         @id @default(uuid())
+  clearanceTaskId            String?
+  routeSegmentId             String
+  emergencyId                String
+  corridorId                 String
+  assignmentMethod           String
+  selectedOfficerId          String?
+  junctionId                 String?
+  junctionName               String?
+  distanceMetres             Float?
+  locationSourceUsed         String?
+  locationUpdatedAt          DateTime?
+  officerWorkloadAtSelection Int?
+  eligibleCandidateCount     Int?
+  consideredCandidateCount   Int?
+  noCandidateReason          String?
+  candidateDetails           String?
+  assignedByUserId           String
+  decidedAt                  DateTime       @default(now())
+  routeSegment               RouteSegment   @relation(fields: [routeSegmentId], references: [id], onDelete: Cascade)
+  clearanceTask              ClearanceTask? @relation(fields: [clearanceTaskId], references: [id], onDelete: Cascade)
+
+  @@index([clearanceTaskId])
+  @@index([routeSegmentId])
+  @@index([emergencyId])
+  @@index([corridorId])
+  @@index([selectedOfficerId])
+  @@index([assignmentMethod])
+}
+
+model EventOutbox {
+  id            String    @id @default(uuid())
+  seq           Int       @unique
+  eventType     String
+  schemaVersion Int       @default(1)
+  occurredAt    DateTime  @default(now())
+  /// Delivery scope, resolved at publish time. Exactly one of officerId /
+  /// emergencyId / role is normally set; null means "no real-time audience".
+  officerId     String?
+  emergencyId   String?
+  operatorId    String?
+  role          String?
+  /// Minimal payload: identifiers and the fields a client needs to decide
+  /// whether to refetch. Never full records, never patient medical data.
+  payload       String
+  publishedAt   DateTime?
+
+  @@index([seq])
+  @@index([officerId])
+  @@index([emergencyId])
+  @@index([operatorId])
+  @@index([role])
+  @@index([eventType])
+  @@index([publishedAt])
+}
+
+model RealtimeSession {
+  id                  String                 @id @default(uuid())
+  userId              String
+  /// CONNECTED, DISCONNECTED, STALE, EXPIRED, SUPERSEDED
+  status              String                 @default("CONNECTED")
+  /// Non-sensitive disconnect category, e.g. LOGOUT, QUEUE_OVERFLOW,
+  /// HEARTBEAT_TIMEOUT, CLIENT_CLOSED, STARTUP_RECONCILIATION, SESSION_EXPIRED.
+  closeReason         String?
+  /// Opaque client-instance hint from the client. NOT an authentication
+  /// credential; validated against the authenticated user before reuse.
+  clientInstanceId    String?
+  reconnectCount      Int                    @default(0)
+  /// When this session superseded a previous one for the same client instance.
+  supersedesSessionId String?
+  /// Authoritative, server-derived subscription sync timestamp.
+  lastSubscribedAt    DateTime?
+  /// Last observed inbound activity (heartbeat evidence), for staleness checks.
+  lastSeenAt          DateTime?
+  /// Retention information.
+  expiresAt           DateTime?
+  createdAt           DateTime               @default(now())
+  updatedAt           DateTime               @updatedAt
+  connectedAt         DateTime               @default(now())
+  disconnectedAt      DateTime?
+  user                User                   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  subscriptions       RealtimeSubscription[]
+
+  @@index([userId])
+  @@index([status])
+  @@index([clientInstanceId])
+  @@index([userId, status])
+  @@index([expiresAt])
+  @@index([lastSeenAt])
+}
+
+model RealtimeSubscription {
+  id              String          @id @default(uuid())
+  sessionId       String
+  userId          String
+  /// The scope the server actually authorized, e.g. OFFICER / OPERATOR / PATIENT.
+  scope           String
+  /// Server-derived resource identifiers authorized under this scope. Stored as
+  /// JSON; the server recomputes them on every SUBSCRIBE, so these are a record
+  /// of what was authorized, never a source of authorization.
+  authorizedScope String
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+  expiresAt       DateTime?
+  revokedAt       DateTime?
+  user            User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  session         RealtimeSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+
+  @@unique([sessionId, scope])
+  @@index([userId])
+  @@index([sessionId])
+  @@index([userId, scope])
+  @@index([revokedAt])
+}
+
+model AuditLog {
+  id         String   @id @default(uuid())
+  actorId    String
+  actorRole  String
+  action     String
+  targetType String
+  targetId   String?
+  metadata   String?
+  createdAt  DateTime @default(now())
+  actor      User     @relation(fields: [actorId], references: [id])
+
+  @@index([createdAt])
+  @@index([actorId])
+  @@index([action])
+  @@index([targetType, targetId])
+}
