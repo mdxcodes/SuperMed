@@ -7,6 +7,7 @@ import 'package:dio/dio.dart';
 import 'package:supermed/features/auth/presentation/providers/auth_notifier.dart';
 import 'package:supermed/core/config/app_config.dart';
 import 'package:supermed/core/widgets/common_widgets.dart';
+import 'package:supermed/core/widgets/supermed_logo.dart';
 import 'package:supermed/core/errors/app_errors.dart';
 import 'package:supermed/data/auth/datasources/auth_remote_data_source.dart';
 
@@ -115,11 +116,7 @@ break;
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(
-                    Icons.local_hospital,
-                    size: 80,
-                    color: Theme.of(context).colorScheme.primary,
-                  ),
+                  const SuperMedLogo.colorful(size: 100),
                   const SizedBox(height: 16),
                   Text(
                     AppConfig.appName,

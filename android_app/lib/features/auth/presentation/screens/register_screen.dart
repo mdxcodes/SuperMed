@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:supermed/features/auth/presentation/providers/auth_notifier.dart';
 import 'package:supermed/core/config/app_config.dart';
 import 'package:supermed/core/widgets/common_widgets.dart';
+import 'package:supermed/core/widgets/supermed_logo.dart';
 
 class RegisterScreen extends ConsumerStatefulWidget {
   const RegisterScreen({super.key});
@@ -90,11 +91,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(
-                    Icons.local_hospital,
-                    size: 80,
-                    color: Theme.of(context).colorScheme.primary,
-                  ),
+                  const SuperMedLogo.colorful(size: 100),
                   const SizedBox(height: 16),
                   Text(
                     AppConfig.appName,

@@ -12,6 +12,7 @@ import 'package:supermed/core/theme/app_theme.dart';
 import 'package:supermed/core/theme/emergency_text.dart';
 import 'package:supermed/core/widgets/common_widgets.dart'
     show DemoBadge, RoleBadge;
+import 'package:supermed/core/widgets/supermed_logo.dart';
 import 'package:supermed/data/emergency/models/emergency_enums.dart';
 import 'package:supermed/data/emergency/models/emergency_models.dart';
 import 'package:supermed/features/auth/presentation/providers/auth_notifier.dart';
@@ -213,7 +214,7 @@ class _PatientHomeScreenState extends ConsumerState<PatientHomeScreen> {
 
   PreferredSizeWidget _buildAppBar(BuildContext context, dynamic user) {
     return AppBar(
-      title: const Text('Patient Emergency Services'),
+      title: const SuperMedLogo.primary(size: 32),
       backgroundColor: EmergencyColors.surfaceMid,
       foregroundColor: EmergencyColors.onSurface,
       actions: [

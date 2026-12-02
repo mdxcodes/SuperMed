@@ -8,6 +8,7 @@ import 'package:supermed/core/config/app_config.dart';
 import 'package:supermed/core/theme/app_theme.dart';
 import 'package:supermed/core/theme/emergency_colors.dart';
 import 'package:supermed/core/widgets/common_widgets.dart';
+import 'package:supermed/core/widgets/supermed_logo.dart';
 import 'package:supermed/features/auth/presentation/providers/auth_notifier.dart';
 import 'package:supermed/features/provider/presentation/providers/provider_notifier.dart';
 import 'package:supermed/data/provider/models/provider_models.dart';
@@ -81,7 +82,7 @@ class _ProviderFleetScreenState extends ConsumerState<ProviderFleetScreen> {
     return Scaffold(
       backgroundColor: EmergencyColors.emergencyDark,
       appBar: AppBar(
-        title: const Text('Provider Fleet Management'),
+        title: const SuperMedLogo.primary(size: 32),
         backgroundColor: EmergencyColors.surfaceMid,
         foregroundColor: EmergencyColors.onSurface,
         actions: [

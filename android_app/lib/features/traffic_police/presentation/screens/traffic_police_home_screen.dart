@@ -11,6 +11,7 @@ import 'package:supermed/core/theme/app_theme.dart';
 import 'package:supermed/core/theme/emergency_text.dart';
 import 'package:supermed/core/widgets/common_widgets.dart'
     show DemoBadge, RoleBadge;
+import 'package:supermed/core/widgets/supermed_logo.dart';
 import 'package:supermed/data/traffic/models/traffic_models.dart';
 import 'package:supermed/data/realtime/models/realtime_event.dart';
 import 'package:supermed/domain/emergency/exceptions/emergency_exception.dart';
@@ -529,7 +530,7 @@ class _TrafficPoliceHomeScreenState extends ConsumerState<TrafficPoliceHomeScree
 
   PreferredSizeWidget _buildAppBar(BuildContext context, dynamic user) {
     return AppBar(
-      title: const Text('Traffic Clearance'),
+      title: const SuperMedLogo.primary(size: 32),
       backgroundColor: EmergencyColors.surfaceMid,
       foregroundColor: EmergencyColors.onSurface,
       actions: [

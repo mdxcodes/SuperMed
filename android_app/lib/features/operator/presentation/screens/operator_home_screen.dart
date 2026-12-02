@@ -9,6 +9,7 @@ import 'package:supermed/core/config/app_config.dart';
 import 'package:supermed/core/theme/app_theme.dart';
 import 'package:supermed/core/theme/emergency_text.dart';
 import 'package:supermed/core/widgets/common_widgets.dart';
+import 'package:supermed/core/widgets/supermed_logo.dart';
 import 'package:supermed/data/emergency/models/operator_models.dart';
 import 'package:supermed/features/auth/presentation/providers/auth_notifier.dart';
 import 'package:supermed/features/operator/presentation/providers/operator_notifier.dart';
@@ -358,7 +359,7 @@ class _OperatorHomeScreenState extends ConsumerState<OperatorHomeScreen> {
 
   PreferredSizeWidget _buildAppBar(BuildContext context, dynamic user) {
     return AppBar(
-      title: const Text('Operator Dashboard'),
+      title: const SuperMedLogo.primary(size: 32),
       backgroundColor: EmergencyColors.surfaceMid,
       foregroundColor: EmergencyColors.onSurface,
       actions: [

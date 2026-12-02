@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import 'package:supermed/core/errors/app_errors.dart';
 import 'package:supermed/core/widgets/common_widgets.dart';
+import 'package:supermed/core/widgets/supermed_logo.dart';
 import 'package:supermed/features/admin/presentation/providers/admin_notifier.dart';
 
 /// Command Center overview — the admin landing screen.
@@ -39,7 +40,7 @@ class _AdminCommandCenterScreenState
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Command Center'),
+        title: const SuperMedLogo.primary(size: 32),
         actions: [
           IconButton(
             tooltip: 'Refresh',

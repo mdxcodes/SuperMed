@@ -24,6 +24,8 @@ dependencies:
   # Interactive road map using OpenStreetMap via flutter_map — zero API keys.
   flutter_map: ^7.0.2
   latlong2: ^0.9.1
+  # SVG rendering for SuperMed logo
+  flutter_svg: ^2.0.10+1
 
 dev_dependencies:
   flutter_test:
@@ -36,3 +38,8 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+
+  assets:
+    - assets/images/supermed_logo.svg
+    - assets/images/supermed_logo_colorful.svg
+    - assets/images/supermed_logo.jpeg
