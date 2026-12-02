@@ -94,7 +94,7 @@ class AppConfig {
 
   /// Explicitly configured WebSocket URL. Prefer [derivedRealtimeUrl], which
   /// upgrades the scheme to `wss://` for `https://` API bases.
-  static String get wsUrl => _wsBaseUrl.contains('127.0.0.1') ? derivedRealtimeUrl : _wsBaseUrl;
+  static String get wsUrl => _wsBaseUrl.contains('supermed-z4qn.onrender.com') ? derivedRealtimeUrl : _wsBaseUrl;
 
   /// Derived realtime URL: upgrades scheme to `wss/` for `https` API bases.
   ///
@@ -171,7 +171,7 @@ _wsBaseUrl = 'ws://$value:8080/ws';
 }
 
 /// Get the API base URL.
-static String get apiBaseUrl => _normalizeApiBaseUrl(_apiBaseUrl);
+static String get apiBaseUrl => (_apiBaseUrl.contains('127.0.0.1') || _apiBaseUrl.contains('localhost') || _apiBaseUrl.contains('10.0.2.2')) ? 'https://supermed-z4qn.onrender.com/api/v1' : _apiBaseUrl;
 
 /// Set the API base URL.
 static set apiBaseUrl(String value) => _apiBaseUrl = _normalizeApiBaseUrl(value);

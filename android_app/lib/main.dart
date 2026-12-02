@@ -43,7 +43,7 @@ Future<void> main() async {
 
   if (apiBaseUrl == 'https://supermed-z4qn.onrender.com/api/v1') {
     // Using emulator default - check saved preferences
-    effectiveApiHost = savedApiHost ?? '127.0.0.1';
+    effectiveApiHost = (savedApiHost != null && savedApiHost.isNotEmpty && savedApiHost != '127.0.0.1' && savedApiHost != '10.0.2.2' && savedApiHost != 'localhost') ? savedApiHost : 'supermed-z4qn.onrender.com';
     effectiveWsHost = savedWsHost ?? effectiveApiHost;
   } else {
     // dart-define was explicitly provided - extract host from it

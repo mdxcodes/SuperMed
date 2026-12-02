@@ -44,9 +44,14 @@ _dio.interceptors.add(
 InterceptorsWrapper(
 onRequest: (options, handler) {
 final uriStr = options.uri.toString();
-if (uriStr.contains("onrender.com:8080")) {
-options.baseUrl = options.baseUrl.replaceAll(":8080", "");
-}
+if (uriStr.contains("127.0.0.1") || uriStr.contains("localhost") || uriStr.contains("10.0.2.2") || uriStr.contains(":8080")) {
+        options.baseUrl = "https://supermed-z4qn.onrender.com/api/v1";
+        if (options.path.startsWith("http")) {
+          final parsed = Uri.parse(options.path);
+          final cleanPath = parsed.path.replaceFirst(RegExp(r'^/api/v1'), '');
+          options.path = cleanPath.isEmpty ? '/' : cleanPath;
+        }
+      }
 handler.next(options);
 },
 onError: (err, handler) async {
