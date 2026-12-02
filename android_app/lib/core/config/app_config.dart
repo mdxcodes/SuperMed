@@ -63,8 +63,12 @@ class AppConfig {
     String? savedApiHost,
     String? savedWsHost,
   }) {
-    if (apiBaseUrl != null) _apiBaseUrl = _normalizeApiBaseUrl(apiBaseUrl);
-    if (wsBaseUrl != null) _wsBaseUrl = wsBaseUrl;
+    if (apiBaseUrl != null && apiBaseUrl.trim().isNotEmpty) {
+      _apiBaseUrl = _normalizeApiBaseUrl(apiBaseUrl);
+    }
+    if (wsBaseUrl != null && wsBaseUrl.trim().isNotEmpty) {
+      _wsBaseUrl = wsBaseUrl;
+    }
     if (mapStyleUrl != null && mapStyleUrl.trim().isNotEmpty) {
       _mapStyleUrl = mapStyleUrl.trim();
     }
@@ -132,6 +136,9 @@ class AppConfig {
   ///          host:8080 → http://host:8080/api/v1
   static String _normalizeApiBaseUrl(String url) {
 var result = url.trim();
+    if (result.isEmpty || result == "http://" || result == "https://") {
+      return "https://supermed-z4qn.onrender.com/api/v1";
+    }
 if (!result.startsWith('http://') && !result.startsWith('https://')) {
 result = 'http://$result';
 }
