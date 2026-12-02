@@ -84,7 +84,7 @@ final message = (data is Map<String, dynamic> ? data['message']?.toString() : nu
       case DioExceptionType.receiveTimeout:
         return AuthException.timeout();
       case DioExceptionType.connectionError:
-        return AuthException.network();
+        return AuthException.network("${e.type.name} (HTTP ${e.response?.statusCode ?? 'none'}): ${e.message ?? e.error ?? ''} [${e.requestOptions.uri}]");
       default:
         return AuthException.unknown(e.message ?? 'Unknown error');
     }
@@ -102,7 +102,7 @@ class AuthException implements Exception {
   factory AuthException.validation(String message) => AuthException._(message, AuthErrorType.validation);
   factory AuthException.server(String message) => AuthException._(message, AuthErrorType.server);
   factory AuthException.timeout() => AuthException._('Request timed out', AuthErrorType.timeout);
-  factory AuthException.network() => AuthException._('Network error', AuthErrorType.network);
+  factory AuthException.network([String? detail]) => AuthException._(detail != null && detail.isNotEmpty ? 'Network error: $detail' : 'Network error', AuthErrorType.network);
   factory AuthException.unknown(String message) => AuthException._(message, AuthErrorType.unknown);
 
   @override

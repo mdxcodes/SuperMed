@@ -20,8 +20,7 @@ class EmergencyException implements Exception {
       EmergencyException._(message, EmergencyErrorType.server);
   factory EmergencyException.timeout() =>
       const EmergencyException._('Request timed out', EmergencyErrorType.timeout);
-  factory EmergencyException.network() =>
-      const EmergencyException._('Network error', EmergencyErrorType.network);
+  factory EmergencyException.network([String? detail]) => EmergencyException._(detail != null && detail.isNotEmpty ? 'Network error: $detail' : 'Network error', EmergencyErrorType.network);
   factory EmergencyException.unknown(String message) =>
       EmergencyException._(message, EmergencyErrorType.unknown);
 

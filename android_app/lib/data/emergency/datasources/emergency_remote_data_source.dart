@@ -111,7 +111,7 @@ class EmergencyRemoteDataSource {
       case DioExceptionType.receiveTimeout:
         return EmergencyException.timeout();
       case DioExceptionType.connectionError:
-        return EmergencyException.network();
+        return EmergencyException.network("${e.type.name} (HTTP ${e.response?.statusCode ?? 'none'}): ${e.message ?? e.error ?? ''} [${e.requestOptions.uri}]");
       default:
         return EmergencyException.unknown(e.message ?? 'Unknown error');
     }
