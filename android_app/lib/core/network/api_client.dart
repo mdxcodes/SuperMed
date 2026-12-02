@@ -39,7 +39,40 @@ class ApiClient {
   /// 1. Guarantees /api/v1 is always present on API paths
   /// 2. Attaches the stored Authorization: Bearer <token> header automatically
   void _setupInterceptors() {
-    _dio.interceptors.add(
+    // SuperMedColdStartRetry: wakes Render free tier on 502/503/timeout
+_dio.interceptors.add(
+InterceptorsWrapper(
+onRequest: (options, handler) {
+final uriStr = options.uri.toString();
+if (uriStr.contains("onrender.com:8080")) {
+options.baseUrl = options.baseUrl.replaceAll(":8080", "");
+}
+handler.next(options);
+},
+onError: (err, handler) async {
+final status = err.response?.statusCode;
+final isTransient = err.type == DioExceptionType.connectionTimeout ||
+err.type == DioExceptionType.receiveTimeout ||
+err.type == DioExceptionType.connectionError ||
+status == 502 ||
+status == 503 ||
+status == 504;
+final attempt = (err.requestOptions.extra["_retryAttempt"] as int?) ?? 0;
+if (isTransient && attempt < 3) {
+err.requestOptions.extra["_retryAttempt"] = attempt + 1;
+await Future<void>.delayed(const Duration(seconds: 4));
+try {
+final res = await _dio.fetch(err.requestOptions);
+return handler.resolve(res);
+} catch (e) {
+if (e is DioException) return handler.next(e);
+}
+}
+handler.next(err);
+},
+),
+);
+_dio.interceptors.add(
       InterceptorsWrapper(
         onRequest: (options, handler) async {
           // --- Guarantee /api/v1 prefix on API paths ---
