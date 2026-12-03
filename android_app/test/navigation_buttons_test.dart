@@ -210,14 +210,24 @@ void main() {
             ),
           ),
         );
-        await tester.pumpAndSettle();
+        // pump (not pumpAndSettle): the screen's deferred post-frame init
+        // starts a network load that shows an indeterminate
+        // CircularProgressIndicator in the fake-async test env — pumpAndSettle
+        // would time out waiting for it to finish.
+        await tester.pump();
 
-        expect(find.text('View My Tasks'), findsOneWidget);
+        // The action lives on an IconButton tooltip, so find it by tooltip.
+        final viewTasksButton = find.byTooltip('View My Tasks');
+        expect(viewTasksButton, findsOneWidget);
 
-        await tester.ensureVisible(find.text('View My Tasks'));
-        await tester.tap(find.text('View My Tasks'));
-        await tester.pumpAndSettle();
+        await tester.ensureVisible(viewTasksButton);
+        await tester.tap(viewTasksButton);
+        // Advance past the go_router page-transition animation.
+        await tester.pump();
+        await tester.pump(const Duration(seconds: 1));
 
+        // The pushed target covers the home route (offstage in the Overlay),
+        // so the default finder no longer sees the home screen.
         expect(find.text('TRAFFIC OPERATIONS TARGET'), findsOneWidget);
         expect(find.byType(TrafficPoliceHomeScreen), findsNothing);
         expect(router.state.matchedLocation, '/traffic/operations');

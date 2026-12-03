@@ -44,8 +44,14 @@ class _TrafficPoliceHomeScreenState extends ConsumerState<TrafficPoliceHomeScree
   @override
   void initState() {
     super.initState();
-    _initWebSocket();
-    _loadTasks();
+    // Defer provider access until after the first frame: Riverpod forbids
+    // modifying providers while the widget tree is building, and
+    // trafficTasksNotifierProvider.load() sets state synchronously.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      _initWebSocket();
+      _loadTasks();
+    });
   }
 
   void _initWebSocket() {
@@ -539,6 +545,12 @@ class _TrafficPoliceHomeScreenState extends ConsumerState<TrafficPoliceHomeScree
         const SizedBox(width: 8),
         // WebSocket connection status pill
         _ConnectionStatusPill(isConnected: _wsManager?.isConnected ?? false),
+        const SizedBox(width: 8),
+        IconButton(
+          icon: const Icon(Icons.list),
+          tooltip: 'View My Tasks',
+          onPressed: () => context.push('/traffic/operations'),
+        ),
         const SizedBox(width: 8),
         IconButton(
           icon: const Icon(Icons.refresh),

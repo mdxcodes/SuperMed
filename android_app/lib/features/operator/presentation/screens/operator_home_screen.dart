@@ -39,8 +39,13 @@ class _OperatorHomeScreenState extends ConsumerState<OperatorHomeScreen> {
   @override
   void initState() {
     super.initState();
-    _initWebSocket();
-    _loadActiveAssignment();
+    // Defer provider access until after the first frame: Riverpod forbids
+    // modifying providers while the widget tree is building.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      _initWebSocket();
+      _loadActiveAssignment();
+    });
   }
 
   void _initWebSocket() {
