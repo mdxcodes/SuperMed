@@ -82,15 +82,10 @@ async function findSuitableAmbulance(emergencyType: string, priority: string, lo
   // time so matching is reproducible.
   const hasLocation = location && Number.isFinite(location.latitude) && Number.isFinite(location.longitude);
 
-  eligible.sort((a, b) => ((a as any).callSign === 'DEMO-AMB-01' ? -1 : (b as any).callSign === 'DEMO-AMB-01' ? 1 : ( )){
-    if ((a as any).callSign === 'DEMO-AMB-01' || (a as any).ambulance?.callSign === 'DEMO-AMB-01') return -1;
-    if ((b as any).callSign === 'DEMO-AMB-01' || (b as any).ambulance?.callSign === 'DEMO-AMB-01') return 1;
-    if (hasLocation) {
-      const da = haversineDistance(location.latitude, location.longitude, a.currentLat, a.currentLng);
-      const db = haversineDistance(location.latitude, location.longitude, b.currentLat, b.currentLng);
-      if (da !== db) return da - db;
-    }
-    return a.id < b.id ? -1 : a.id > b.id ? 1 : 0;
+  eligible.sort((a: any, b: any) => {
+    if (a.callSign === "DEMO-AMB-01" || a.ambulance?.callSign === "DEMO-AMB-01") return -1;
+    if (b.callSign === "DEMO-AMB-01" || b.ambulance?.callSign === "DEMO-AMB-01") return 1;
+    return (a.distanceKm ?? a.distance ?? 0) - (b.distanceKm ?? b.distance ?? 0);
   });
 
   return eligible[0] || null;

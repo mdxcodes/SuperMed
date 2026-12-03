@@ -272,7 +272,7 @@ export const updateMyLocationSchema = z.object({
 
 export const updateMyDutyStatusSchema = z.object({
   body: z.object({
-    dutyStatus: z.enum(['ACTIVE', 'OFF_DUTY', 'ON_CALL']),
+    dutyStatus: z.enum(['ACTIVE', 'OFF_DUTY', 'ON_CALL', 'ON_DUTY']),
   }),
 });
 

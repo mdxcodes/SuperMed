@@ -344,6 +344,7 @@ trafficRouter.post('/me/location', validate(updateMyLocationSchema), asyncHandle
 trafficRouter.patch('/me/duty-status', validate(updateMyDutyStatusSchema), asyncHandler(async (req: AuthRequest, res) => {
   const officerId = req.user!.id;
   const { dutyStatus } = req.body;
+  const normalizedDutyStatus = dutyStatus === 'ON_DUTY' ? 'ACTIVE' : dutyStatus;
 
   const profile = await prisma.trafficPoliceProfile.findUnique({
     where: { userId: officerId }
