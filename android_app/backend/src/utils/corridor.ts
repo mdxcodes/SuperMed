@@ -304,10 +304,10 @@ export async function activateCorridorPhase(
           data: {
             routeSegmentId: segmentId,
             emergencyId,
-            assignedOfficerId: taskAssignee,
+            assignedOfficerId: selectedOfficerId,
             assignmentMethod,
             taskStatus: 'PENDING',
-            notifiedAt: taskAssignee ? new Date() : null
+            notifiedAt: selectedOfficerId ? new Date() : null
           }
         });
         taskId = created.id;
