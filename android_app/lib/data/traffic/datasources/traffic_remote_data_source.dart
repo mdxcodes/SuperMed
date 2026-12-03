@@ -34,9 +34,12 @@ class TrafficRemoteDataSource {
   }
 
   /// POST /route-segments/:id/prepare - mark a route segment as preparing for clearance.
-  Future<UpdateClearanceTaskResponse> prepareSegment(String segmentId) async {
+  Future<UpdateClearanceTaskResponse> prepareSegment(String taskId) async {
     try {
-      final response = await _apiClient.dio.post('/route-segments/$segmentId/prepare');
+      final response = await _apiClient.dio.post(
+        '/traffic/tasks/$taskId/state',
+        data: {'newState': 'PREPARING'},
+      );
       return UpdateClearanceTaskResponse.fromJson(
           response.data as Map<String, dynamic>);
     } on DioException catch (e) {
@@ -44,10 +47,13 @@ class TrafficRemoteDataSource {
     }
   }
 
-  /// POST /route-segments/:id/clear - mark a route segment as cleared.
-  Future<UpdateClearanceTaskResponse> clearSegment(String segmentId) async {
+  /// POST /traffic/tasks/:id/state - mark a clearance task as cleared.
+  Future<UpdateClearanceTaskResponse> clearSegment(String taskId) async {
     try {
-      final response = await _apiClient.dio.post('/route-segments/$segmentId/clear');
+      final response = await _apiClient.dio.post(
+        '/traffic/tasks/$taskId/state',
+        data: {'newState': 'CLEARED'},
+      );
       return UpdateClearanceTaskResponse.fromJson(
           response.data as Map<String, dynamic>);
     } on DioException catch (e) {
@@ -55,16 +61,20 @@ class TrafficRemoteDataSource {
     }
   }
 
-  /// POST /route-segments/:id/block - mark a route segment as blocked.
+  /// POST /traffic/tasks/:id/state - mark a clearance task as blocked.
   Future<UpdateClearanceTaskResponse> blockSegment(
-    String segmentId, {
+    String taskId, {
     String? reason,
     String? notes,
   }) async {
     try {
       final response = await _apiClient.dio.post(
-        '/route-segments/$segmentId/block',
-        data: {'reason': reason, 'notes': notes},
+        '/traffic/tasks/$taskId/state',
+        data: <String, dynamic>{
+          'newState': 'BLOCKED',
+          if (reason != null && reason.isNotEmpty) 'blockageReason': reason,
+          if (notes != null && notes.isNotEmpty) 'blockageNotes': notes,
+        },
       );
       return UpdateClearanceTaskResponse.fromJson(
           response.data as Map<String, dynamic>);
@@ -179,7 +189,7 @@ class TrafficRemoteDataSource {
     switch (e.type) {
       case DioExceptionType.badResponse:
         final statusCode = e.response?.statusCode;
-        final message = (e.response?.data as Map<String, dynamic>?)?['message'] ??
+        final message = (e.response?.data is Map<String, dynamic> ? (e.response!.data as Map<String, dynamic>)['message']?.toString() : e.response?.data?.toString()) ??
             'Traffic request failed';
         if (statusCode == 401) {
           return EmergencyException.unauthorized(message);

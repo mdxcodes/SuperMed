@@ -91,7 +91,7 @@ class EmergencyRemoteDataSource {
     switch (e.type) {
       case DioExceptionType.badResponse:
         final statusCode = e.response?.statusCode;
-        final message = (e.response?.data as Map<String, dynamic>?)?['message'] ?? 'Emergency request failed';
+        final message = (e.response?.data is Map<String, dynamic> ? (e.response!.data as Map<String, dynamic>)['message']?.toString() : e.response?.data?.toString()) ?? 'Emergency request failed';
         if (statusCode == 401) {
           return EmergencyException.unauthorized(message);
         } else if (statusCode == 403) {

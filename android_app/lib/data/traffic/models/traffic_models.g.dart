@@ -111,8 +111,10 @@ Map<String, dynamic> _$UpdateOfficerLocationRequestToJson(
     <String, dynamic>{
       'latitude': instance.latitude,
       'longitude': instance.longitude,
-      if (instance.accuracyM != null) 'accuracyM': instance.accuracyM!.round(),
-      if (instance.dutyStatus != null) 'dutyStatus': instance.dutyStatus,
+      if (instance.accuracyM != null && instance.accuracyM! >= 0)
+        'accuracyM': instance.accuracyM!.round(),
+      if (instance.dutyStatus != null && instance.dutyStatus!.isNotEmpty)
+        'dutyStatus': instance.dutyStatus,
     };
 
 OfficerSelfResponse _$OfficerSelfResponseFromJson(Map<String, dynamic> json) =>
@@ -128,19 +130,21 @@ Map<String, dynamic> _$OfficerSelfResponseToJson(
     };
 
 UpdateOfficerLocationResponse _$UpdateOfficerLocationResponseFromJson(
-        Map<String, dynamic> json) =>
-    UpdateOfficerLocationResponse(
-      latitude:
-          ((json['location'] as Map<String, dynamic>)['latitude'] as num).toDouble(),
-      longitude: ((json['location'] as Map<String, dynamic>)['longitude'] as num)
-          .toDouble(),
-      accuracyM:
-          ((json['location'] as Map<String, dynamic>)['accuracyM'] as num?)
-              ?.toDouble(),
-      updatedAt:
-          (json['location'] as Map<String, dynamic>)['updatedAt'] as String?,
-      dutyStatus: json['dutyStatus'] as String? ?? 'OFF_DUTY',
-    );
+        Map<String, dynamic> json) {
+  final loc = (json['location'] as Map<String, dynamic>?) ??
+      ((json['officer'] as Map<String, dynamic>?)?['location']
+          as Map<String, dynamic>?) ??
+      json;
+  return UpdateOfficerLocationResponse(
+    latitude: (loc['latitude'] as num?)?.toDouble() ?? 0.0,
+    longitude: (loc['longitude'] as num?)?.toDouble() ?? 0.0,
+    accuracyM: (loc['accuracyM'] as num?)?.toDouble(),
+    updatedAt: loc['updatedAt'] as String?,
+    dutyStatus: json['dutyStatus'] as String? ??
+        (json['officer'] as Map<String, dynamic>?)?['dutyStatus'] as String? ??
+        'ACTIVE',
+  );
+}
 
 Map<String, dynamic> _$UpdateOfficerLocationResponseToJson(
         UpdateOfficerLocationResponse instance) =>

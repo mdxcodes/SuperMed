@@ -313,7 +313,7 @@ class ProviderRemoteDataSource {
   EmergencyException _handleError(DioException e) {
     if (e.type == DioExceptionType.badResponse) {
       final statusCode = e.response?.statusCode;
-      final message = (e.response?.data as Map<String, dynamic>?)?['message'] ??
+      final message = (e.response?.data is Map<String, dynamic> ? (e.response!.data as Map<String, dynamic>)['message']?.toString() : e.response?.data?.toString()) ??
           'Fleet request failed';
       if (statusCode == 403) {
         return EmergencyException.forbidden(message);
