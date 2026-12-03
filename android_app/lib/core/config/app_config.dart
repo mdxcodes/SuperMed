@@ -116,7 +116,7 @@ class AppConfig {
   static bool get isDebug => kDebugMode;
 
   /// Whether demo-mode entry points are active (see [_demoMode]).
-  static bool get demoMode => _demoMode;
+  static bool demoMode = true;
 
   /// Whether the connection test has been performed at least once.
   static bool get connectionTestPerformed => _connectionTestPerformed;

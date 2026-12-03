@@ -101,6 +101,39 @@ class _OperatorTripScreenState extends ConsumerState<OperatorTripScreen> {
         title: Text('Trip: ${assignment.ambulance.callSign}'),
         automaticallyImplyLeading: !isCompleted,
         actions: [
+         TextButton.icon(
+           onPressed: () {
+             setState(() {
+               AppConfig.demoMode = !AppConfig.demoMode;
+               _tracker?.stopByUser();
+               _trackingStarted = false;
+             });
+             ref.invalidate(operatorLocationTrackerProvider);
+             ScaffoldMessenger.of(context).showSnackBar(
+               SnackBar(
+                 content: Text(
+                   AppConfig.demoMode
+                       ? "Simulate Drive ON (moving along Indore route)"
+                       : "Live Phone GPS ON",
+                 ),
+                 duration: const Duration(seconds: 2),
+               ),
+             );
+           },
+           icon: Icon(
+             AppConfig.demoMode ? Icons.play_circle_fill : Icons.gps_fixed,
+             color: AppConfig.demoMode ? Colors.greenAccent : Colors.orangeAccent,
+             size: 18,
+           ),
+           label: Text(
+             AppConfig.demoMode ? "Simulate Drive" : "Live GPS",
+             style: TextStyle(
+               color: AppConfig.demoMode ? Colors.greenAccent : Colors.orangeAccent,
+               fontWeight: FontWeight.bold,
+               fontSize: 12,
+             ),
+           ),
+         ),
           IconButton(
             icon: const Icon(Icons.refresh),
             onPressed: state.isLoading
