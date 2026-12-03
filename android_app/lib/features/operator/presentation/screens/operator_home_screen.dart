@@ -27,6 +27,8 @@ class OperatorHomeScreen extends ConsumerStatefulWidget {
 
 class _OperatorHomeScreenState extends ConsumerState<OperatorHomeScreen> {
   WebSocketManager? _wsManager;
+  StreamSubscription<bool>? _connectionSub;
+  bool _wsConnected = false;
   final List<RouteSegmentInfo> _routeSegments = [];
   LatLng? _currentAmbulancePosition;
   double _currentAmbulanceHeading = 0;
@@ -57,6 +59,13 @@ class _OperatorHomeScreenState extends ConsumerState<OperatorHomeScreen> {
         if (mounted) {
           setState(() {});
         }
+        _connectionSub = manager.connectionStateStream.listen((connected) {
+          if (mounted) {
+            setState(() {
+              _wsConnected = connected;
+            });
+          }
+        });
         _initWebSocketListeners(manager);
       });
     }
@@ -228,6 +237,7 @@ class _OperatorHomeScreenState extends ConsumerState<OperatorHomeScreen> {
 
   @override
   void dispose() {
+    _connectionSub?.cancel();
     _wsManager?.dispose();
     super.dispose();
   }
@@ -372,7 +382,7 @@ class _OperatorHomeScreenState extends ConsumerState<OperatorHomeScreen> {
         const RoleBadge(role: 'OPERATOR'),
         const SizedBox(width: 8),
         // WebSocket connection status pill
-        _ConnectionStatusPill(isConnected: _wsManager?.isConnected ?? false),
+        _ConnectionStatusPill(isConnected: _wsConnected),
         const SizedBox(width: 8),
         IconButton(
           icon: const Icon(Icons.assignment),
@@ -633,29 +643,9 @@ class _SegmentStatusTable extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // When no segments, don't render anything — parent _buildMapSection handles the empty state
     if (segments.isEmpty) {
-      return Card(
-        color: EmergencyColors.surfaceMid,
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            children: [
-              Text(
-                'Route Segments',
-                style: Theme.of(context).emergencyDataText.copyWith(
-                  fontWeight: FontWeight.w600,
-                  fontSize: 16,
-                ),
-              ),
-              const SizedBox(height: 12),
-              Text(
-                'No segment data available',
-                style: Theme.of(context).emergencyMutedText,
-              ),
-            ],
-          ),
-        ),
-      );
+      return const SizedBox.shrink();
     }
 
     return Column(

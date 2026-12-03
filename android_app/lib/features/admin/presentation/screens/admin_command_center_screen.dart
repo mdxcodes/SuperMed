@@ -2,10 +2,17 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+import 'package:supermed/core/config/app_config.dart';
 import 'package:supermed/core/errors/app_errors.dart';
+import 'package:supermed/core/theme/emergency_colors.dart';
 import 'package:supermed/core/widgets/common_widgets.dart';
 import 'package:supermed/core/widgets/supermed_logo.dart';
 import 'package:supermed/features/admin/presentation/providers/admin_notifier.dart';
+import 'package:supermed/features/auth/presentation/providers/auth_notifier.dart';
 
 /// Command Center overview — the admin landing screen.
 ///
@@ -33,6 +40,49 @@ class _AdminCommandCenterScreenState
     });
   }
 
+  void _showLogoutDialog(BuildContext context, WidgetRef ref) {
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        backgroundColor: EmergencyColors.surfaceMid,
+        title: Text(
+          'Logout',
+          style: TextStyle(color: EmergencyColors.onSurface),
+        ),
+        content: Text(
+          'Are you sure you want to logout?',
+          style: TextStyle(color: EmergencyColors.onBackgroundMuted),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(),
+            child: Text(
+              'Cancel',
+              style: TextStyle(color: EmergencyColors.emergencyRed),
+            ),
+          ),
+          FilledButton(
+            onPressed: () async {
+              Navigator.of(context).pop();
+              await ref.read(authNotifierProvider.notifier).logout();
+              if (mounted) {
+                context.go('/login');
+              }
+            },
+            style: FilledButton.styleFrom(
+              backgroundColor: EmergencyColors.emergencyRed,
+              minimumSize: const Size(double.infinity, 44),
+            ),
+            child: const Text(
+              'Logout',
+              style: TextStyle(color: Color(0xFFFFFFFF)),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final state = ref.watch(adminNotifierProvider);
@@ -42,11 +92,21 @@ class _AdminCommandCenterScreenState
       appBar: AppBar(
         title: const SuperMedLogo.primary(size: 32),
         actions: [
+          if (AppConfig.demoMode) const DemoBadge(),
+          const RoleBadge(role: 'ADMIN'),
+          const SizedBox(width: 8),
           IconButton(
             tooltip: 'Refresh',
             icon: const Icon(Icons.refresh),
             onPressed: state.isLoading ? null : notifier.loadOverview,
           ),
+          const SizedBox(width: 8),
+          IconButton(
+            icon: const Icon(Icons.logout),
+            onPressed: () => _showLogoutDialog(context, ref),
+            tooltip: 'Logout',
+          ),
+          const SizedBox(width: 8),
         ],
       ),
       body: SafeArea(

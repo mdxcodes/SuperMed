@@ -32,6 +32,8 @@ class TrafficPoliceHomeScreen extends ConsumerStatefulWidget {
 class _TrafficPoliceHomeScreenState extends ConsumerState<TrafficPoliceHomeScreen> {
   WebSocketManager? _wsManager;
   StreamSubscription<RealtimeEvent>? _eventSubscription;
+  StreamSubscription<bool>? _connectionSub;
+  bool _wsConnected = false;
   final List<RouteSegmentInfo> _routeSegments = [];
   LatLng? _currentAmbulancePosition;
   double _currentAmbulanceHeading = 0;
@@ -63,6 +65,13 @@ class _TrafficPoliceHomeScreenState extends ConsumerState<TrafficPoliceHomeScree
         if (mounted) {
           setState(() {});
         }
+        _connectionSub = manager.connectionStateStream.listen((connected) {
+          if (mounted) {
+            setState(() {
+              _wsConnected = connected;
+            });
+          }
+        });
         _eventSubscription = manager.realtimeEventsStream.listen((event) {
           if (mounted) {
             ref.read(trafficTasksNotifierProvider.notifier).refreshFromWebSocket(event);
@@ -401,6 +410,7 @@ class _TrafficPoliceHomeScreenState extends ConsumerState<TrafficPoliceHomeScree
   @override
   void dispose() {
     _eventSubscription?.cancel();
+    _connectionSub?.cancel();
     _wsManager?.dispose();
     super.dispose();
   }
@@ -544,7 +554,7 @@ class _TrafficPoliceHomeScreenState extends ConsumerState<TrafficPoliceHomeScree
         const RoleBadge(role: 'TRAFFIC'),
         const SizedBox(width: 8),
         // WebSocket connection status pill
-        _ConnectionStatusPill(isConnected: _wsManager?.isConnected ?? false),
+        _ConnectionStatusPill(isConnected: _wsConnected),
         const SizedBox(width: 8),
         IconButton(
           icon: const Icon(Icons.list),

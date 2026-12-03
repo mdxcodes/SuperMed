@@ -109,6 +109,20 @@ function readFlag(name: string): boolean {
   return process.argv.includes(`--${name}`);
 }
 
+/**
+ * True when the generated Prisma client was built from the SQLite schema.
+ *
+ * `schema.prisma` (SQLite) and `schema.postgres.prisma` (production) diverge on
+ * a few columns: Emergency.pickupLat/Lng exist only in SQLite, and RouteSegment
+ * uses sequenceOrder/name/status + coordinates in SQLite versus
+ * sequenceNumber/roadSegmentName/clearanceState in PostgreSQL. The runtime
+ * client matches whichever schema generated it, keyed off the same DATABASE_URL
+ * that schema's datasource reads.
+ */
+function isSqliteSchema(): boolean {
+  return (process.env.DATABASE_URL ?? '').trim().startsWith('file:');
+}
+
 /** Redacted host description, so no connection string is ever printed. */
 function describeTarget(url: string | undefined): string {
   if (!url) return 'unknown (DATABASE_URL not set)';
@@ -396,6 +410,215 @@ async function main(): Promise<number> {
     return 1;
   }
 
+  // ---------------- Live demo emergency (seeded for instant operator/traffic/demo screens) ----------------
+  // This emergency is pre-seeded so the Operator, Traffic, and Admin devices immediately show
+  // an EN_ROUTE_TO_PATIENT emergency without the patient needing to create one first.
+  // The Patient device still creates its own emergency live during the demo.
+  const demoPatientId = patient.id;
+  const demoOperatorId = operator.id;
+  const demoPoliceId = police.id;
+  const demoAmbulanceId = ambulance.id;
+  const systemUserId = await import('../src/utils/systemUser.js').then(m => m.getSystemUserId());
+
+  // Check if a live demo emergency already exists for the demo patient
+  const existingDemoEmergency = await prisma.emergency.findFirst({
+    where: {
+      patientId: demoPatientId,
+      status: { in: ['AMBULANCE_ASSIGNED', 'AMBULANCE_MATCHING', 'ASSESSING', 'REQUESTED'] }
+    },
+    include: { assignment: true, corridors: { include: { routeSegments: { include: { clearanceTasks: true } } } } }
+  });
+
+  let demoEmergencyId: string;
+
+  if (existingDemoEmergency) {
+    demoEmergencyId = existingDemoEmergency.id;
+    console.log('');
+    console.log(`Live demo emergency already exists: ${demoEmergencyId}`);
+  } else {
+    // Create the emergency (status AMBULANCE_ASSIGNED, P1 CARDIAC)
+    const now = new Date();
+    const assessmentJson = JSON.stringify({
+      consciousness: 'NO',
+      breathing: 'DIFFICULTY',
+      bleeding: 'MINOR',
+      ageGroup: 'ADULT'
+    });
+    const locationJson = JSON.stringify({
+      latitude: DEMO_LOCATION.latitude,
+      longitude: DEMO_LOCATION.longitude,
+      address: 'Palasia Square, Indore, Madhya Pradesh'
+    });
+
+    const emergency = await prisma.emergency.create({
+      data: {
+        type: 'CARDIAC',
+        priority: 'P1',
+        status: 'AMBULANCE_ASSIGNED',
+        patientId: demoPatientId,
+        assessment: assessmentJson,
+        location: locationJson,
+        // SQLite schema stores pickup coordinates as columns; the PostgreSQL
+        // schema reads them from the `location` JSON above.
+        ...(isSqliteSchema()
+          ? { pickupLat: DEMO_LOCATION.latitude, pickupLng: DEMO_LOCATION.longitude }
+          : {}),
+        assignedAmbulanceId: demoAmbulanceId,
+        assignedOperatorId: demoOperatorId,
+        assignedAt: now,
+        patientPhone: '+919000000001',
+        callerPhone: '+919000000001',
+        notes: 'Seeded live demo emergency for three-device demonstration'
+      }
+    });
+    demoEmergencyId = emergency.id;
+    console.log(`Created live demo emergency: ${demoEmergencyId}`);
+
+    // Create Assignment: ACCEPTED + EN_ROUTE_TO_PATIENT
+    await prisma.assignment.create({
+      data: {
+        emergencyId: demoEmergencyId,
+        operatorId: demoOperatorId,
+        ambulanceId: demoAmbulanceId,
+        assignmentStatus: 'ACCEPTED',
+        currentTripState: 'EN_ROUTE_TO_PATIENT',
+        assignedAt: now,
+        acceptedAt: now,
+        startedAt: now
+      }
+    });
+
+    // Create TO_PATIENT corridor with 3 route segments (using the 3 demo junctions)
+    const demoJunctions = await prisma.junction.findMany({
+      where: { name: { in: ['Palasia Demo Junction', 'MG Road Demo Junction', 'Station Road Demo Junction'] } },
+      orderBy: { name: 'asc' }
+    });
+
+    const corridor = await prisma.corridor.create({
+      data: {
+        emergencyId: demoEmergencyId,
+        currentRoutePhase: 'TO_PATIENT',
+        corridorStatus: 'ACTIVE'
+      }
+    });
+
+    // Build segments and clearance tasks in one transaction
+    await prisma.$transaction(async (tx) => {
+      for (let i = 0; i < demoJunctions.length; i++) {
+        const junction = demoJunctions[i];
+        const sequenceOrder = i + 1;
+
+        const segment = await tx.routeSegment.create({
+          data: {
+            corridorId: corridor.id,
+            emergencyId: demoEmergencyId,
+            routePhase: 'TO_PATIENT',
+            junctionId: junction.id,
+            // SQLite and PostgreSQL schemas name these columns differently.
+            ...(isSqliteSchema()
+              ? {
+                  sequenceOrder,
+                  name: `${junction.name} approach`,
+                  startLat: junction.latitude ?? DEMO_LOCATION.latitude,
+                  startLng: junction.longitude ?? DEMO_LOCATION.longitude,
+                  endLat: (junction.latitude ?? DEMO_LOCATION.latitude) + 0.002,
+                  endLng: (junction.longitude ?? DEMO_LOCATION.longitude) + 0.002,
+                  status: 'PENDING',
+                }
+              : {
+                  sequenceNumber: sequenceOrder,
+                  roadSegmentName: `${junction.name} approach`,
+                  clearanceState: 'PENDING',
+                }),
+            assignedOfficerId: demoPoliceId,
+            ambulanceEtaMinutes: 3 + i * 3
+          }
+        });
+
+        await tx.clearanceTask.create({
+          data: {
+            routeSegmentId: segment.id,
+            emergencyId: demoEmergencyId,
+            assignedOfficerId: demoPoliceId,
+            assignmentMethod: 'BASE_LOCATION',
+            taskStatus: 'PENDING',
+            notifiedAt: now
+          }
+        });
+      }
+    });
+
+    // Write audit EmergencyEvents
+    await prisma.emergencyEvent.createMany({
+      data: [
+        { emergencyId: demoEmergencyId, eventType: 'EMERGENCY_CREATED', actorId: demoPatientId, actorRole: 'PATIENT', details: JSON.stringify({ type: 'CARDIAC', priority: 'P1' }) },
+        { emergencyId: demoEmergencyId, eventType: 'EMERGENCY_PRIORITY_CHANGED', actorId: systemUserId, actorRole: 'ADMIN', details: JSON.stringify({ priority: 'P1', reason: 'Assessment: unconscious, breathing difficulty, minor bleeding' }) },
+        { emergencyId: demoEmergencyId, eventType: 'EMERGENCY_AMBULANCE_ASSIGNED', actorId: systemUserId, actorRole: 'ADMIN', details: JSON.stringify({ ambulanceId: demoAmbulanceId, operatorId: demoOperatorId, estimatedArrivalMinutes: 10 }) },
+        { emergencyId: demoEmergencyId, eventType: 'EMERGENCY_OPERATOR_ACCEPTED', actorId: demoOperatorId, actorRole: 'AMBULANCE_OPERATOR', details: JSON.stringify({ assignmentId: demoEmergencyId, ambulanceCallSign: 'DEMO-AMB-01' }) },
+        { emergencyId: demoEmergencyId, eventType: 'EMERGENCY_TRIP_STATE_CHANGED', actorId: demoOperatorId, actorRole: 'AMBULANCE_OPERATOR', details: JSON.stringify({ fromState: 'ACCEPTED', toState: 'EN_ROUTE_TO_PATIENT', ambulanceId: demoAmbulanceId }) }
+      ]
+    });
+
+    console.log('  → Assignment: ACCEPTED / EN_ROUTE_TO_PATIENT');
+    console.log('  → Corridor: TO_PATIENT / ACTIVE with 3 route segments');
+    console.log('  → 3 ClearanceTasks: PENDING, assigned to Demo Traffic Officer (BASE_LOCATION)');
+  }
+
+  // ---------------- Neutralize stale active emergencies (demo hygiene) ----------------
+  // Any emergency assigned to the demo operator or demo traffic officer other
+  // than the live demo emergency above would add extra cards/tasks on the
+  // operator and traffic screens and break the three-segment story. Cancel
+  // those (never the freshly seeded one) so the demo shows exactly what it
+  // should.
+  const staleEmergencies = await prisma.emergency.findMany({
+    where: {
+      id: { not: demoEmergencyId },
+      status: { in: ['REQUESTED', 'ASSESSING', 'AMBULANCE_MATCHING', 'AMBULANCE_ASSIGNED'] },
+      OR: [
+        { assignedOperatorId: demoOperatorId },
+        { routeSegments: { some: { assignedOfficerId: demoPoliceId } } },
+        { clearanceTasks: { some: { assignedOfficerId: demoPoliceId } } },
+      ],
+    },
+    select: { id: true },
+  });
+
+  for (const stale of staleEmergencies) {
+    await prisma.$transaction(async (tx) => {
+      await tx.emergency.update({
+        where: { id: stale.id },
+        data: { status: 'CANCELLED', completedAt: new Date() }
+      });
+      const staleAssignment = await tx.assignment.findUnique({ where: { emergencyId: stale.id } });
+      if (staleAssignment) {
+        await tx.assignment.update({
+          where: { id: staleAssignment.id },
+          data: { assignmentStatus: 'CANCELLED', currentTripState: 'CANCELLED', completedAt: new Date() }
+        });
+      }
+      await tx.corridor.updateMany({
+        where: { emergencyId: stale.id },
+        data: { corridorStatus: 'CANCELLED', completedAt: new Date() }
+      });
+      if (isSqliteSchema()) {
+        await tx.routeSegment.updateMany({
+          where: { emergencyId: stale.id },
+          data: { status: 'CANCELLED' }
+        });
+      } else {
+        await tx.routeSegment.updateMany({
+          where: { emergencyId: stale.id },
+          data: { clearanceState: 'CANCELLED' }
+        });
+      }
+      await tx.clearanceTask.updateMany({
+        where: { emergencyId: stale.id },
+        data: { taskStatus: 'CANCELLED' }
+      });
+    });
+    console.log(`Neutralized stale emergency ${stale.id} (marked CANCELLED)`);
+  }
+
   // ---------------- Summary ----------------
   console.log('');
   console.log('Demo data ready.');
@@ -416,8 +639,9 @@ async function main(): Promise<number> {
   console.log('Operator: linked to the demo ambulance.');
   console.log(`Junctions: ${DEMO_JUNCTIONS.length} active, all in ${DEMO_LOCATION.city}.`);
   console.log(`Traffic officer: on duty with a designated base posting.`);
+  console.log(`Live demo emergency: ${demoEmergencyId} — EN_ROUTE_TO_PATIENT with 3 segments (operator/traffic/admin screens ready)`);
   console.log('');
-  console.log('No active emergency has been created — raise one live on the Patient device.');
+  console.log('The Patient device still creates its own emergency live during the demo.');
   console.log('The ambulance has no live position yet; it becomes live when the');
   console.log('operator device reports its first GPS fix.');
 

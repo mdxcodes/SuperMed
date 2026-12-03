@@ -142,10 +142,12 @@ class ProviderNotifier extends StateNotifier<ProviderState> {
     try {
       final ambulance = await _useCases.getAmbulance(ambulanceId);
       final inspections = await _useCases.getInspections(ambulanceId);
+      final eligibility = await _useCases.getEligibility(ambulanceId);
       state = state.copyWith(
         isSubmitting: false,
         selectedAmbulance: ambulance,
         inspections: inspections,
+        eligibility: eligibility,
       );
     } catch (e) {
       state = state.copyWith(isSubmitting: false, error: _message(e));

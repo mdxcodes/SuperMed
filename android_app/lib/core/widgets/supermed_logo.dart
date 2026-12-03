@@ -60,13 +60,13 @@ class SuperMedLogo extends StatelessWidget {
     Widget logo;
     switch (variant) {
       case LogoVariant.primary:
+        // Primary logo is monochrome — always tint with effectiveColor (white on dark, dark on light)
+        // for proper contrast on EmergencyDark surfaceMid AppBars
         logo = SvgPicture.asset(
           'assets/images/supermed_logo.svg',
           width: effectiveSize,
           height: effectiveSize,
-          colorFilter: color != null
-              ? ColorFilter.mode(color!, BlendMode.srcIn)
-              : null,
+          colorFilter: ColorFilter.mode(effectiveColor, BlendMode.srcIn),
           placeholderBuilder: (context) => _FallbackLogo(size: effectiveSize, color: effectiveColor),
         );
       case LogoVariant.colorful:

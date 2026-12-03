@@ -32,6 +32,8 @@ class PatientHomeScreen extends ConsumerStatefulWidget {
 class _PatientHomeScreenState extends ConsumerState<PatientHomeScreen> {
   final LocationService _locationService = const LocationService();
   WebSocketManager? _wsManager;
+  StreamSubscription<bool>? _connectionSub;
+  bool _wsConnected = false;
   bool _isGpsEnabled = false;
   LocationFix? _currentLocation;
   bool _isLoadingLocation = false;
@@ -52,6 +54,13 @@ class _PatientHomeScreenState extends ConsumerState<PatientHomeScreen> {
         if (mounted) {
           setState(() {});
         }
+        _connectionSub = manager.connectionStateStream.listen((connected) {
+          if (mounted) {
+            setState(() {
+              _wsConnected = connected;
+            });
+          }
+        });
       });
     }
   }
@@ -123,6 +132,7 @@ class _PatientHomeScreenState extends ConsumerState<PatientHomeScreen> {
 
   @override
   void dispose() {
+    _connectionSub?.cancel();
     _wsManager?.dispose();
     super.dispose();
   }
@@ -167,18 +177,21 @@ class _PatientHomeScreenState extends ConsumerState<PatientHomeScreen> {
                     emergencyState: emergencyState,
                     wsManager: _wsManager,
                     currentLocation: _currentLocation,
+                    jwtToken: authState.jwtToken,
                   ),
                   const SizedBox(height: 20),
                 ],
 
-                // Emergency Creation Section
-                _EmergencyCreationSection(
-                  emergencyNotifier: ref.read(emergencyNotifierProvider.notifier),
-                  user: user,
-                  currentLocation: _currentLocation,
-                  onRequestLocation: _requestLocationPermission,
-                ),
-                const SizedBox(height: 20),
+                // Emergency Creation Section (hidden once an emergency exists)
+                if (emergencyState.emergency == null) ...[
+                  _EmergencyCreationSection(
+                    emergencyNotifier: ref.read(emergencyNotifierProvider.notifier),
+                    user: user,
+                    currentLocation: _currentLocation,
+                    onRequestLocation: _requestLocationPermission,
+                  ),
+                  const SizedBox(height: 20),
+                ],
 
                 // Emergency history section (only show when no active emergency)
                 if (emergencyState.step == EmergencyFlowStep.typeSelection) ...[
@@ -220,7 +233,7 @@ class _PatientHomeScreenState extends ConsumerState<PatientHomeScreen> {
       actions: [
         if (AppConfig.demoMode) const DemoBadge(),
         // WebSocket connection status pill
-        _ConnectionStatusPill(isConnected: _wsManager?.isConnected ?? false),
+        _ConnectionStatusPill(isConnected: _wsConnected),
         const SizedBox(width: 8),
         IconButton(
           icon: const Icon(Icons.refresh),
@@ -523,11 +536,13 @@ class _ActiveEmergencyStatusCard extends StatelessWidget {
   final EmergencyState emergencyState;
   final WebSocketManager? wsManager;
   final LocationFix? currentLocation;
+  final String? jwtToken;
 
   const _ActiveEmergencyStatusCard({
     required this.emergencyState,
     required this.wsManager,
     this.currentLocation,
+    this.jwtToken,
   });
 
   @override
@@ -620,8 +635,8 @@ class _ActiveEmergencyStatusCard extends StatelessWidget {
                           emergency.location!.longitude,
                         )
                       : LatLng(22.7250, 75.8600),
-                  jwtToken: '',
-                  onCenterOnAmbulance: () {},
+                  jwtToken: jwtToken,
+                  embeddable: true,
                 ),
               ),
             ),
@@ -977,6 +992,8 @@ class _EmergencyCreationSection extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final emergencyState = ref.watch(emergencyNotifierProvider);
+    final isSubmitting = emergencyState.isSubmitting;
     return Card(
       color: EmergencyColors.surfaceMid,
       elevation: 2,
@@ -1120,16 +1137,59 @@ class _EmergencyCreationSection extends ConsumerWidget {
             SizedBox(
               width: double.infinity,
               child: ElevatedButton.icon(
-                onPressed: () {
-                  emergencyNotifier.submitEmergency();
-                },
-                icon: const Icon(Icons.send),
-                label: const Text('Submit Emergency'),
+                onPressed: isSubmitting
+                    ? null
+                    : () async {
+                        if (currentLocation == null) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(
+                              content: Text(
+                                'Please set a location first (Use Device GPS or Demo Location).',
+                              ),
+                              backgroundColor: EmergencyColors.routeAmber,
+                            ),
+                          );
+                          return;
+                        }
+                        try {
+                          await emergencyNotifier.submitEmergency();
+                          if (context.mounted) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(
+                                content: Text(
+                                  'Emergency submitted — finding an ambulance…',
+                                ),
+                                backgroundColor: EmergencyColors.medicalGreen,
+                              ),
+                            );
+                          }
+                        } catch (e) {
+                          if (context.mounted) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                content: Text('Failed to submit: $e'),
+                                backgroundColor: EmergencyColors.emergencyRed,
+                              ),
+                            );
+                          }
+                        }
+                      },
                 style: ElevatedButton.styleFrom(
                   padding: const EdgeInsets.symmetric(vertical: 14),
                   backgroundColor: EmergencyColors.emergencyRed,
                   foregroundColor: Colors.white,
                 ),
+                icon: isSubmitting
+                    ? const SizedBox(
+                        width: 18,
+                        height: 18,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          color: Colors.white,
+                        ),
+                      )
+                    : const Icon(Icons.send),
+                label: Text(isSubmitting ? 'Submitting…' : 'Submit Emergency'),
               ),
             ),
           ],

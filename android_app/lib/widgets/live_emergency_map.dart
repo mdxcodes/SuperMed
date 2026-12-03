@@ -94,6 +94,7 @@ class LiveEmergencyMap extends StatefulWidget {
   final LatLng? hospitalDestination; // Hospital destination location
   final String? jwtToken; // For WebSocket location updates
   final VoidCallback? onCenterOnAmbulance;
+  final bool embeddable; // If true, renders as embeddable widget without Scaffold
 
   const LiveEmergencyMap({
     super.key,
@@ -108,6 +109,7 @@ class LiveEmergencyMap extends StatefulWidget {
     this.hospitalDestination,
     this.jwtToken,
     this.onCenterOnAmbulance,
+    this.embeddable = false,
   });
 
   @override
@@ -326,6 +328,55 @@ class _LiveEmergencyMapState extends State<LiveEmergencyMap>
           6));
     }
 
+    final mapBody = Stack(
+      children: [
+        // The OpenStreetMap FlutterMap widget
+        FlutterMap(
+          mapController: _mapController,
+          options: MapOptions(
+            initialCenter:
+                polylinePoints.isNotEmpty ? polylinePoints.first : _localPosition,
+            initialZoom: 16.0,
+          ),
+          children: [
+            // OSM Tile layer
+            TileLayer(
+              urlTemplate:
+                  'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+              userAgentPackageName:
+                  'com.supermed.app',
+            ),
+
+            // Route polylines
+            PolylineLayer(
+              polylines: polylines,
+            ),
+
+            // Markers
+            MarkerLayer(
+              markers: markers,
+            ),
+          ],
+        ),
+        // Center on ambulance button (only visible in non-embeddable mode)
+        if (!widget.embeddable)
+          Positioned(
+            top: 8,
+            right: 8,
+            child: FloatingActionButton(
+              mini: true,
+              child: const Icon(Icons.my_location, size: 20),
+              tooltip: 'Center on Ambulance',
+              onPressed: widget.onCenterOnAmbulance ?? _centerOnAmbulance,
+            ),
+          ),
+      ],
+    );
+
+    if (widget.embeddable) {
+      return mapBody;
+    }
+
     return Scaffold(
       appBar: AppBar(
         title: const Text('Live Emergency Map'),
@@ -354,38 +405,7 @@ class _LiveEmergencyMapState extends State<LiveEmergencyMap>
             ),
         ],
       ),
-      body: Stack(
-        children: [
-          // The OpenStreetMap FlutterMap widget
-          FlutterMap(
-            mapController: _mapController,
-            options: MapOptions(
-              initialCenter:
-                  polylinePoints.isNotEmpty ? polylinePoints.first : _localPosition,
-              initialZoom: 16.0,
-            ),
-            children: [
-              // OSM Tile layer
-              TileLayer(
-                urlTemplate:
-                    'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-                userAgentPackageName:
-                    'com.supermed.app',
-              ),
-
-              // Route polylines
-              PolylineLayer(
-                polylines: polylines,
-              ),
-
-              // Markers
-              MarkerLayer(
-                markers: markers,
-              ),
-            ],
-          ),
-        ],
-      ),
+      body: mapBody,
     );
   }
 
