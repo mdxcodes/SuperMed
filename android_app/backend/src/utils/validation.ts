@@ -265,8 +265,8 @@ export const updateMyLocationSchema = z.object({
   body: z.object({
     latitude: z.number().gte(-90).lte(90),
     longitude: z.number().gte(-180).lte(180),
-    accuracyM: z.number().int().min(0).optional(),
-    dutyStatus: z.enum(['ACTIVE', 'OFF_DUTY', 'ON_CALL']).optional(),
+    accuracyM: z.number().min(0).optional(),
+    dutyStatus: z.enum(['ACTIVE', 'OFF_DUTY', 'ON_CALL', 'ON_DUTY']).optional(),
   }),
 });
 

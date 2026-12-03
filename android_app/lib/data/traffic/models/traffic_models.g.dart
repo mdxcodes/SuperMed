@@ -1,3 +1,4 @@
+import 'dart:convert';
 // GENERATED CODE - DO NOT MODIFY BY HAND
 
 part of 'traffic_models.dart';
@@ -110,8 +111,8 @@ Map<String, dynamic> _$UpdateOfficerLocationRequestToJson(
     <String, dynamic>{
       'latitude': instance.latitude,
       'longitude': instance.longitude,
-      'accuracyM': instance.accuracyM,
-      'dutyStatus': instance.dutyStatus,
+      if (instance.accuracyM != null) 'accuracyM': instance.accuracyM!.round(),
+      if (instance.dutyStatus != null) 'dutyStatus': instance.dutyStatus,
     };
 
 OfficerSelfResponse _$OfficerSelfResponseFromJson(Map<String, dynamic> json) =>
@@ -275,16 +276,29 @@ Map<String, dynamic> _$TrafficJunctionToJson(TrafficJunction instance) =>
       'signalState': instance.signalState,
     };
 
-ClearanceTaskEvent _$ClearanceTaskEventFromJson(Map<String, dynamic> json) =>
-    ClearanceTaskEvent(
-      id: json['id'] as String,
-      eventType: json['eventType'] as String,
-      actorId: json['actorId'] as String,
-      actorName: json['actorName'] as String,
-      actorRole: json['actorRole'] as String,
-      details: json['details'] as Map<String, dynamic>?,
-      createdAt: json['createdAt'] as String,
-    );
+ClearanceTaskEvent _$ClearanceTaskEventFromJson(Map<String, dynamic> json) {
+  final rawDetails = json['details'];
+  Map<String, dynamic>? parsedDetails;
+  if (rawDetails is Map<String, dynamic>) {
+    parsedDetails = rawDetails;
+  } else if (rawDetails is String && rawDetails.isNotEmpty) {
+    try {
+      final decoded = jsonDecode(rawDetails);
+      if (decoded is Map<String, dynamic>) parsedDetails = decoded;
+    } catch (_) {}
+  }
+  return ClearanceTaskEvent(
+    id: json['id'] as String,
+    eventType: json['eventType'] as String,
+    actorId: json['actorId'] as String? ?? '',
+    actorName: json['actorName'] as String? ??
+        (json['actor'] as Map<String, dynamic>?)?['name'] as String? ??
+        'Officer',
+    actorRole: json['actorRole'] as String? ?? 'TRAFFIC_POLICE',
+    details: parsedDetails,
+    createdAt: json['createdAt'] as String? ?? DateTime.now().toIso8601String(),
+  );
+}
 
 Map<String, dynamic> _$ClearanceTaskEventToJson(
         ClearanceTaskEvent instance) =>

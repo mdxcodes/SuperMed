@@ -270,8 +270,16 @@ class _TrafficPoliceHomeScreenState extends ConsumerState<TrafficPoliceHomeScree
   }
 
   Future<void> _showBlockDialog(String taskId) async {
-    final reasonController = TextEditingController();
+    String selectedReason = 'ROAD_BLOCKED';
     final notesController = TextEditingController();
+    const reasons = <MapEntry<String, String>>[
+      MapEntry('ROAD_BLOCKED', 'Road Blocked'),
+      MapEntry('ACCIDENT_AHEAD', 'Accident Ahead'),
+      MapEntry('HEAVY_CONGESTION', 'Heavy Congestion'),
+      MapEntry('EMERGENCY_VEHICLE_OBSTRUCTION', 'Emergency Vehicle Obstruction'),
+      MapEntry('UNSAFE_CONDITIONS', 'Unsafe Conditions'),
+      MapEntry('OTHER', 'Other'),
+    ];
 
     await showDialog(
       context: context,
@@ -284,15 +292,21 @@ class _TrafficPoliceHomeScreenState extends ConsumerState<TrafficPoliceHomeScree
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            TextField(
-              controller: reasonController,
+            DropdownButtonFormField<String>(
+              value: selectedReason,
+              dropdownColor: EmergencyColors.surfaceMid,
+              style: TextStyle(color: EmergencyColors.onSurface),
               decoration: InputDecoration(
                 labelText: 'Reason',
-                hintText: 'e.g., ACCIDENT, CONSTRUCTION, WEATHER',
                 border: const OutlineInputBorder(),
                 labelStyle: TextStyle(color: EmergencyColors.onBackgroundMuted),
               ),
-              style: TextStyle(color: EmergencyColors.onSurface),
+              items: reasons
+                  .map((r) => DropdownMenuItem(value: r.key, child: Text(r.value)))
+                  .toList(),
+              onChanged: (v) {
+                if (v != null) selectedReason = v;
+              },
             ),
             const SizedBox(height: 12),
             TextField(
@@ -318,7 +332,7 @@ class _TrafficPoliceHomeScreenState extends ConsumerState<TrafficPoliceHomeScree
           FilledButton(
             onPressed: () {
               Navigator.of(context).pop();
-              _onBlockTaskWithReason(taskId, reasonController.text, notesController.text);
+              _onBlockTaskWithReason(taskId, selectedReason, notesController.text);
             },
             style: FilledButton.styleFrom(
               backgroundColor: EmergencyColors.emergencyRed,
