@@ -27,7 +27,7 @@
     "demo:seed": "tsx prisma/seed-demo.ts",
     "db:studio": "prisma studio",
     "create:admin": "tsx prisma/create-admin.ts",
-    "start:cloud": "npx prisma generate && npx prisma db push --accept-data-loss && npx tsx prisma/seed.ts && npx tsx prisma/seed-demo.ts --allow-remote && npx tsx src/index.ts"
+    "start:cloud": "npx prisma db push --force-reset && npx tsx prisma/seed.ts && npx tsx prisma/seed-demo.ts --allow-remote && npx tsx src/index.ts"
   },
   "dependencies": {
     "@prisma/client": "^5.22.0",
