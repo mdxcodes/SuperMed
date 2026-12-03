@@ -441,7 +441,7 @@ trafficRouter.post('/tasks/:id/assign', validate(manualAssignTaskSchema), asyncH
 
     await tx.routeSegment.update({
       where: { id: task.routeSegmentId },
-      data: { assignedOfficerId: officerId, assignmentMethod: 'MANUAL' as const, updatedAt: new Date() } as any
+      data: { assignedOfficerId: officerId, updatedAt: new Date() }
     });
 
     // Audit the manual actor and reason, preserving the previous assignment.

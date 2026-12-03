@@ -174,8 +174,7 @@ export async function activateCorridorPhase(
         where: { id: segmentId },
         data: {
           junctionId: segment.junctionId ?? null,
-          roadSegmentName: segment.roadSegmentName ?? null,
-          approachDirection: segment.approachDirection ?? null,
+          name: segment.roadSegmentName ?? existingSegment.name,
           ambulanceEtaMinutes: segment.ambulanceEtaMinutes ?? null,
           updatedAt: new Date()
         }
